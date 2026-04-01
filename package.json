@@ -1,0 +1,19 @@
+{
+  "name": "solid-isp-exam",
+  "version": "1.0.0",
+  "description": "Демонстрація Interface Segregation Principle (ISP) в TypeScript",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start:antipattern": "ts-node src/ISP/antipattern/index.ts",
+    "start:refactored": "ts-node src/ISP/refactored/index.ts",
+    "dev:antipattern": "ts-node src/ISP/antipattern/index.ts",
+    "dev:refactored": "ts-node src/ISP/refactored/index.ts",
+    "dev": "ts-node src/ISP/demo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.37",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.0.0"
+  }
+}
