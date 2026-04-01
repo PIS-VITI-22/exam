@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h2>Web Service 1</h2>
+    <input type="text" id="msg" placeholder="Повідомлення до Web2">
+    <button onclick="send()">Надіслати</button>
+    <div id="log"></div>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script>
+        const client = mqtt.connect('ws://localhost:9001');
+        client.on('connect', () => { client.subscribe('web1/messages'); });
+        client.on('message', (topic, payload) => {
+            document.getElementById('log').innerHTML += '<p>Web2: ' + payload.toString() + '</p>';
+        });
+        function send() {
+            const val = document.getElementById('msg').value;
+            client.publish('web2/messages', val);
+        }
+    </script>
+</body>
+</html>
