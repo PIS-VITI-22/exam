@@ -1,0 +1,11 @@
+services:
+  emqx:
+    image: emqx:latest
+    container_name: emqx_broker
+    environment:
+      - EMQX_ALLOW_ANONYMOUS=true
+    ports:
+      - "1884:1883"
+      - "8083:8083"
+      - "18083:18083"
+    restart: unless-stopped
