@@ -1,0 +1,11 @@
+{
+  "name": "exam-factory-method",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "npx ts-node src/creational/factory-method/main.ts"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0"
+  }
+}
