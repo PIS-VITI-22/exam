@@ -1,0 +1,12 @@
+{
+  "name": "exam-adapter",
+  "version": "1.0.0",
+  "description": "Adapter pattern implementation for Test 5",
+  "scripts": {
+    "start": "ts-node examples/run-adapter.ts"
+  },
+  "dependencies": {
+    "ts-node": "^10.9.1",
+    "typescript": "^5.0.0"
+  }
+}
