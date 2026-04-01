@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "strategy": "ts-node src/behavioral/strategy/index.ts",
+    "observer": "ts-node src/behavioral/strategy/index.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
