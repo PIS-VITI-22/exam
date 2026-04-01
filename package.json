@@ -1,0 +1,16 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "SOLID principles demonstration in TypeScript",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "antipattern": "ts-node src/SRP/antipattern/index.ts",
+    "refactored": "ts-node src/SRP/refactored/index.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.1",
+    "@types/node": "^20.0.0"
+  }
+}
