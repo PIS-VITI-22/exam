@@ -1,0 +1,15 @@
+# MQTT Broker data (Mosquitto)
+exam/src/data/
+exam/src/log/
+
+# IDE settings
+.idea/
+.vscode/
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.log
