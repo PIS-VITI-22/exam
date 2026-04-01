@@ -1,3 +1,49 @@
+# Exam — Singleton Example
+
+Коротко: реалізація патерну Singleton на TypeScript з прикладом запуску.
+
+Потрібно:
+- Node.js (рекомендовано >= 14)
+- npm
+
+Інструкції:
+
+1) Встановити залежності:
+
+```bash
+cd exam
+npm install
+```
+
+2) Запустити приклад (JS, уже скомпільований):
+
+```bash
+npm run example:singleton
+# або
+node examples/singleton/example.js
+```
+
+3) Зібрати TypeScript у `dist` і запустити:
+
+```bash
+npm run build
+node dist/examples/singleton/example.js
+```
+
+4) Запустити TypeScript напряму (розробницький варіант):
+
+```bash
+npm i -D ts-node typescript
+npx ts-node examples/singleton/example.ts
+```
+
+Коротко про структуру:
+- `src/creational/singleton/singleton.ts` — реалізація на TypeScript
+- `examples/singleton/example.ts` — приклад на TypeScript
+- `examples/singleton/example.js` — скомпільований приклад
+- `package.json` — скрипти для запуску/зборки
+
+Якщо хочете, можу зараз запустити `npm run example:singleton` і показати вивід.
 # Final Exam
 
 > Final exam for checking student knowledge and practical skills
