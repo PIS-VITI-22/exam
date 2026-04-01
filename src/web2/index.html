@@ -1,0 +1,33 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Web 2 Client</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #222; color: #fff;}
+        #log { background: #111; padding: 15px; border-radius: 5px; height: 300px; overflow-y: auto; font-family: monospace; }
+        .msg { color: #00ff00; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Клієнт Web 2</h1>
+    <p>Чекаємо на події з Kafka (через MQTT WebSockets)...</p>
+    <div id="log"></div>
+
+    <script>
+        const client = mqtt.connect('ws://127.0.0.1:9001');
+        const logDiv = document.getElementById('log');
+
+        client.on('connect', () => {
+            logDiv.innerHTML += `<div class="msg">Підключено до брокера! Підписка на 'web/updates'...</div>`;
+            client.subscribe('web/updates');
+        });
+
+        client.on('message', (topic, message) => {
+            const data = JSON.parse(message.toString());
+            logDiv.innerHTML += `<div class="msg">🔥 Нова подія: ${JSON.stringify(data)}</div>`;
+        });
+    </script>
+</body>
+</html>
