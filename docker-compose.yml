@@ -8,12 +8,11 @@ services:
       - "61616:61616"   # AMQP / OpenWire protocol
       - "8161:8161"     # Web Admin UI
       - "61613:61613"   # STOMP protocol
+      - "61614:61614"   # STOMP over WebSocket (ws://localhost:61614/stomp)
       - "1883:1883"     # MQTT protocol
     environment:
       ACTIVEMQ_ADMIN_LOGIN: admin
       ACTIVEMQ_ADMIN_PASSWORD: admin
-    volumes:
-      - ./<mqtt>.conf:/opt/activemq/conf/activemq.xml:ro
     networks:
       - event-net
 
@@ -23,7 +22,7 @@ services:
     ports:
       - "8081:80"
     volumes:
-      - ./web1:/usr/share/nginx/html:ro
+      - ./src/web1:/usr/share/nginx/html:ro
     networks:
       - event-net
     depends_on:
@@ -35,7 +34,7 @@ services:
     ports:
       - "8082:80"
     volumes:
-      - ./web2:/usr/share/nginx/html:ro
+      - ./src/web2:/usr/share/nginx/html:ro
     networks:
       - event-net
     depends_on:

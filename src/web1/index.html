@@ -149,7 +149,7 @@
 
   function connect() {
     // ActiveMQ STOMP over WebSocket port 61614
-    const ws = new WebSocket('ws://localhost:61614/stomp');
+    const ws = new WebSocket('ws://localhost:61614/stomp', 'v12.stomp');
     client = Stomp.over(ws);
     client.debug = null;
 

@@ -35,7 +35,7 @@ exam/
     │   └── index.html         # Publisher — надсилає повідомлення до ActiveMQ
     ├── web2/
     │   └── index.html         # Subscriber — отримує повідомлення з ActiveMQ
-    ├── <mqtt>.conf            # Конфігурація ActiveMQ (XML)
+    ├── mqtt.conf            # Конфігурація ActiveMQ (XML)
     ├── docker-compose.yml     # Оркестрація: activemq, web1, web2
     ├── .editorconfig
     ├── .gitignore
