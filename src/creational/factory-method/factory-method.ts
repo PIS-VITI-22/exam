@@ -10,7 +10,7 @@ export interface Button {
 
 /**
  * Concrete Product: WindowsButton
- * ssss
+ * 
  */
 export class WindowsButton implements Button {
     render(): void {
