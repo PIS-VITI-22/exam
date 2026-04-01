@@ -1,0 +1,10 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "example:singleton": "node examples/singleton/example.js",
+    "build": "tsc -p tsconfig.json",
+    "example:singleton:ts": "ts-node -P tsconfig.json examples/singleton/example.ts"
+  }
+}
