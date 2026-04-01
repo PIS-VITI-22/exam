@@ -1,0 +1,19 @@
+{
+  "name": "design-patterns-exam",
+  "version": "1.0.0",
+  "description": "Design Patterns implementation in TypeScript",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/creational/factory/index.js",
+    "dev": "ts-node src/creational/factory/index.ts"
+  },
+  "keywords": ["design-patterns", "typescript"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  }
+}
