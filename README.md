@@ -1,355 +1,116 @@
-# Final Exam
+# Event-Driven Architecture з ActiveMQ
 
-> Final exam for checking student knowledge and practical skills
+> Test 22 — Демонстрація Event-Driven архітектури з базовою конфігурацією ActiveMQ,
+> двома веб-сервісами (Publisher / Subscriber) та крос-протокольною взаємодією через STOMP WebSocket.
 
-## Test 1:
+---
 
-> Реалізовати породжуючий патерн factory, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+## Архітектура
 
 ```
-
-## Test 2:
-
-> Реалізовати породжуючий патерн factory-method, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory-method
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 3:
-
-> Реалізовати породжуючий патерн builder, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── builder
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 4:
-
-> Реалізовати породжуючий патерн singleton, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── singleton
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 5:
-
-> Реалізовати структурний патерн adapter, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── adapter
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 6:
-
-> Реалізовати структурний патерн facade, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── facade
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 7:
-
-> Реалізовати структурний патерн decorator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── decorator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 8:
-
-> Реалізовати поведінковий патерн strategy, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── strategy
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+┌──────────────┐   STOMP/WS(:61614)  ┌─────────────────────┐   STOMP/WS   ┌──────────────┐
+│   Web1:8081  │ ──── publish ──────► │  ActiveMQ           │ ── deliver ► │  Web2:8082   │
+│  (Publisher) │                      │  STOMP transport    │              │ (Subscriber) │
+└──────────────┘                      │  Topic: events.>    │              └──────────────┘
+                                      └─────────────────────┘
+                                               │
+                                      ┌────────┴────────┐
+                                      │ Web Admin UI    │
+                                      │  :8161          │
+                                      └─────────────────┘
 ```
 
-## Test 9:
+**Протокол взаємодії:** STOMP over WebSocket (порт 61614)
+**Destination:** Topic `events.>` (wildcard підписка)
+**Крос-протокольність:** браузер (STOMP/WS) ↔ Postman (REST API / STOMP)
 
-> Реалізовати поведінковий патерн observer, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+---
 
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── observer
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+## Структура проекту
 
 ```
-
-## Test 10:
-
-> Реалізовати поведінковий патерн Iterator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Iterator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 11:
-
-> Реалізовати поведінковий патерн Command, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Command
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 12:
-
-> Реалізовати поведінковий патерн Mediator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Mediator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 13:
-
-> Реалізовати поведінковий патерн State, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── State
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+exam/
+└── src/
+    ├── web1/
+    │   └── index.html         # Publisher — надсилає повідомлення до ActiveMQ
+    ├── web2/
+    │   └── index.html         # Subscriber — отримує повідомлення з ActiveMQ
+    ├── <mqtt>.conf            # Конфігурація ActiveMQ (XML)
+    ├── docker-compose.yml     # Оркестрація: activemq, web1, web2
+    ├── .editorconfig
+    ├── .gitignore
+    ├── package.json
+    └── README.md
 ```
 
-## Test 14:
+---
 
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Single Responsibility Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+## Запуск
 
-### Directory Structure
+### Передумови
+- Docker + Docker Compose
 
+### 1. Запустити всі сервіси
+
+```bash
+cd src
+docker-compose up -d
 ```
-├── exam
-│   ├── src
-│   │   ├── SRP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
 
+### 2. Відкрити у браузері
+
+| Сервіс | URL | Опис |
+|--------|-----|------|
+| Web1 (Publisher) | http://localhost:8081 | Надсилає повідомлення |
+| Web2 (Subscriber) | http://localhost:8082 | Отримує повідомлення в реальному часі |
+| ActiveMQ Web UI | http://localhost:8161 | admin / admin |
+
+---
+
+## Тестування
+
+### Крок 1 — Браузер (Web1 → Web2)
+1. Відкрий **http://localhost:8081** (Web1) та **http://localhost:8082** (Web2)
+2. Web2 автоматично підписується на `topic/events.>`
+3. На Web1 заповни повідомлення та натисни **📤 Надіслати**
+4. Web2 отримає повідомлення миттєво
+
+### Крок 2 — Postman (крос-протокольна взаємодія)
+
+**Метод 1: через ActiveMQ REST API**
 ```
-## Test 15:
+POST http://localhost:8161/api/message/events.postman?type=topic
+Authorization: Basic admin admin
+Content-Type: application/json
 
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Open Close Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
+{"from": "Postman", "message": "Привіт від Postman!", "timestamp": "2024-01-01T00:00:00Z"}
 ```
-├── exam
-│   ├── src
-│   │   ├── OCP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
 
-```
-## Test 15:
+**Метод 2: через STOMP WebSocket у Postman**
+- URL: `ws://localhost:61614/stomp`
+- STOMP frame: `SEND`, destination: `/topic/events.postman`
 
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Liskov Substitution Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+Web2 отримає повідомлення в реальному часі незалежно від методу.
 
-### Directory Structure
+---
 
-```
-├── exam
-│   ├── src
-│   │   ├── LSP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+## Конфігурація ActiveMQ
 
-```
-## Test 16:
+| Параметр | Значення |
+|----------|---------|
+| OpenWire (AMQP) | 61616 |
+| STOMP | 61613 |
+| STOMP over WebSocket | 61614 |
+| MQTT | 1883 |
+| Web Admin UI | 8161 |
+| Credentials | admin / admin |
 
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Interface Segregation Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+---
 
-### Directory Structure
+## Технологічний стек
 
-```
-├── exam
-│   ├── src
-│   │   ├── ISP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 17:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Dependency Inversion Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── DIP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
+- **ActiveMQ 5.15** — message broker
+- **STOMP over WebSocket** — протокол для браузерних клієнтів
+- **stomp.js** — клієнтська JavaScript бібліотека
+- **Docker Compose** — оркестрація контейнерів
+- **Nginx Alpine** — статичний веб-сервер для HTML/JS

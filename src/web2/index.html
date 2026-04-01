@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web2 — Subscriber | ActiveMQ</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 12px;
+      padding: 32px;
+      width: 540px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .badge {
+      background: #4ecca3; color: #0a0f1e;
+      font-size: 11px; font-weight: bold;
+      padding: 4px 10px; border-radius: 20px; letter-spacing: 1px;
+    }
+    h1 { font-size: 22px; color: #4ecca3; }
+    .subtitle { font-size: 13px; color: #888; margin-top: 4px; }
+
+    .status-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; background: #0f1f3d;
+      border-radius: 8px; margin-bottom: 20px; font-size: 13px;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #888; transition: background 0.3s; flex-shrink: 0;
+    }
+    .dot.connected { background: #4ecca3; box-shadow: 0 0 6px #4ecca3; animation: pulse 2s infinite; }
+    .dot.disconnected { background: #e94560; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    label { font-size: 13px; color: #aaa; display: block; margin-bottom: 6px; }
+    .row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .row > input { flex: 1; }
+
+    input, select {
+      background: #0f1f3d; border: 1px solid #0f3460;
+      border-radius: 8px; padding: 10px 14px;
+      color: #eee; font-size: 14px; outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: #4ecca3; }
+
+    .btn {
+      padding: 10px 18px; border: none;
+      border-radius: 8px; font-size: 14px; font-weight: bold;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-sub { background: linear-gradient(135deg, #4ecca3, #27ae60); color: #0a0f1e; }
+    .btn-sub:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(78,204,163,0.3); }
+    .btn-clear { background: #2c3e50; color: #aaa; }
+    .btn-clear:hover { background: #34495e; }
+
+    .sub-list { margin-bottom: 14px; min-height: 24px; }
+    .sub-tag {
+      display: inline-block; background: #0f3460;
+      color: #4ecca3; padding: 3px 10px;
+      border-radius: 10px; margin: 2px; font-size: 11px;
+    }
+
+    .messages {
+      background: #0a0f1e; border-radius: 8px;
+      min-height: 240px; max-height: 320px;
+      overflow-y: auto; padding: 12px;
+    }
+    .msg-empty {
+      color: #555; font-size: 13px;
+      text-align: center; padding: 40px 0;
+    }
+    .msg-card {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-left: 3px solid #4ecca3;
+      border-radius: 6px; padding: 10px 12px;
+      margin-bottom: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+    .msg-meta { display: flex; justify-content: space-between; font-size: 11px; color: #666; margin-bottom: 6px; }
+    .msg-dest { color: #4ecca3; font-weight: bold; }
+    .msg-body { font-family: monospace; font-size: 12px; color: #ccc; word-break: break-all; white-space: pre-wrap; }
+
+    .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+    .counter { font-size: 12px; color: #666; }
+    .counter span { color: #4ecca3; font-weight: bold; }
+
+    .broker-tag {
+      display: inline-block; background: #0f3460;
+      color: #4ecca3; font-size: 10px; font-weight: bold;
+      padding: 2px 8px; border-radius: 10px; margin-left: 8px;
+    }
+
+    .dest-type-label { font-size: 10px; color: #666; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="badge">SUBSCRIBER</span>
+    <div>
+      <h1>Web2 <span class="broker-tag">ActiveMQ</span></h1>
+      <div class="subtitle">Event-Driven · STOMP WebSocket · TypeScript</div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="dot disconnected" id="dot"></div>
+    <span id="statusText">Підключення до ActiveMQ...</span>
+  </div>
+
+  <label>Підписатись на destination</label>
+  <div class="row">
+    <select id="destType" style="width:130px; flex:none;">
+      <option value="topic">Topic</option>
+      <option value="queue">Queue</option>
+    </select>
+    <input id="dest" value="events.>" placeholder="events.> або events.web1" />
+    <button class="btn btn-sub" onclick="subscribe()">+ Підписатись</button>
+    <button class="btn btn-clear" onclick="clearMessages()">✕</button>
+  </div>
+
+  <div class="sub-list" id="subList"></div>
+
+  <div class="messages" id="messages">
+    <div class="msg-empty" id="emptyMsg">
+      📭 Очікую повідомлення...<br/>
+      <small style="color:#444">Надішліть повідомлення з Web1 або через Postman</small>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="counter">Отримано: <span id="count">0</span></div>
+    <div style="font-size:11px; color:#555">ActiveMQ STOMP ws://localhost:61614</div>
+  </div>
+</div>
+
+<script>
+  let client = null;
+  let count = 0;
+  let subscriptions = {};
+
+  function setStatus(connected, text) {
+    document.getElementById('dot').className = 'dot ' + (connected ? 'connected' : 'disconnected');
+    document.getElementById('statusText').textContent = text;
+  }
+
+  function connect() {
+    const ws = new WebSocket('ws://localhost:61614/stomp');
+    client = Stomp.over(ws);
+    client.debug = null;
+
+    client.connect('admin', 'admin',
+      () => {
+        setStatus(true, 'Підключено до ActiveMQ ✓ · Очікую повідомлення...');
+        // Auto-subscribe to default topic with wildcard
+        subscribeToDestination('topic', 'events.>');
+      },
+      (err) => {
+        setStatus(false, 'Помилка підключення — повтор через 5с...');
+        setTimeout(connect, 5000);
+      }
+    );
+  }
+
+  function subscribe() {
+    const type = document.getElementById('destType').value;
+    const name = document.getElementById('dest').value.trim();
+    if (!name) return;
+    subscribeToDestination(type, name);
+  }
+
+  function subscribeToDestination(type, name) {
+    if (!client || !client.connected) { alert('Не підключено до ActiveMQ'); return; }
+    const key = type + ':' + name;
+    if (subscriptions[key]) { alert('Вже підписані на: ' + key); return; }
+
+    const stompDest = '/' + type + '/' + name;
+    const sub = client.subscribe(stompDest, (msg) => onMessage(type, name, msg));
+    subscriptions[key] = sub;
+    renderSubList();
+  }
+
+  function renderSubList() {
+    document.getElementById('subList').innerHTML = Object.keys(subscriptions).map(k => {
+      const [type, name] = k.split(':');
+      return `<span class="sub-tag">✓ ${type}/${name}</span>`;
+    }).join('');
+  }
+
+  function onMessage(type, name, msg) {
+    count++;
+    document.getElementById('count').textContent = count;
+
+    const emptyMsg = document.getElementById('emptyMsg');
+    if (emptyMsg) emptyMsg.remove();
+
+    let body = msg.body;
+    try { body = JSON.stringify(JSON.parse(msg.body), null, 2); } catch {}
+
+    const time = new Date().toLocaleTimeString('uk-UA');
+    const card = document.createElement('div');
+    card.className = 'msg-card';
+
+    // Extract source header if present
+    const source = msg.headers['x-source'] || msg.headers['content-type'] || '';
+
+    card.innerHTML = `
+      <div class="msg-meta">
+        <span class="msg-dest">📨 ${type}/${name}</span>
+        <span>${time}${source ? ' · from: ' + source : ''}</span>
+      </div>
+      <div class="msg-body">${escapeHtml(body)}</div>
+    `;
+
+    const container = document.getElementById('messages');
+    container.insertBefore(card, container.firstChild);
+  }
+
+  function clearMessages() {
+    document.getElementById('messages').innerHTML = `
+      <div class="msg-empty" id="emptyMsg">
+        📭 Очікую повідомлення...<br/>
+        <small style="color:#444">Надішліть повідомлення з Web1 або через Postman</small>
+      </div>`;
+    count = 0;
+    document.getElementById('count').textContent = '0';
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  connect();
+</script>
+</body>
+</html>

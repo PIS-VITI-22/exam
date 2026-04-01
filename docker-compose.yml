@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  activemq:
+    image: rmohr/activemq:5.15.9
+    container_name: activemq
+    ports:
+      - "61616:61616"   # AMQP / OpenWire protocol
+      - "8161:8161"     # Web Admin UI
+      - "61613:61613"   # STOMP protocol
+      - "1883:1883"     # MQTT protocol
+    environment:
+      ACTIVEMQ_ADMIN_LOGIN: admin
+      ACTIVEMQ_ADMIN_PASSWORD: admin
+    volumes:
+      - ./<mqtt>.conf:/opt/activemq/conf/activemq.xml:ro
+    networks:
+      - event-net
+
+  web1:
+    image: nginx:alpine
+    container_name: web1
+    ports:
+      - "8081:80"
+    volumes:
+      - ./web1:/usr/share/nginx/html:ro
+    networks:
+      - event-net
+    depends_on:
+      - activemq
+
+  web2:
+    image: nginx:alpine
+    container_name: web2
+    ports:
+      - "8082:80"
+    volumes:
+      - ./web2:/usr/share/nginx/html:ro
+    networks:
+      - event-net
+    depends_on:
+      - activemq
+
+networks:
+  event-net:
+    driver: bridge
