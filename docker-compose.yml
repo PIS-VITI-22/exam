@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   emqx:
     image: emqx/emqx:latest
@@ -12,8 +11,9 @@ services:
       - EMQX_NAME=emqx
       - EMQX_HOST=0.0.0.0
       - EMQX_ALLOW_ANONYMOUS=true
-    volumes:
-      - ./message.conf:/opt/emqx/etc/emqx.conf:ro
+    # видаляється примусове повне переписування emqx.conf, щоб не ламати валідацію
+    # volumes:
+    #   - ./message.conf:/opt/emqx/etc/emqx.conf:ro
     restart: unless-stopped
 
   web:
