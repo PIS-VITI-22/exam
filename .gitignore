@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+out/
+*.d.ts
+.vscode/
+.idea/
+*.suo
+*.sln
+.DS_Store
+Thumbs.db
