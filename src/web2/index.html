@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Service 2 - MQTT Client</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      padding: 30px;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 24px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .status-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 8px;
+      background-color: #ff4444;
+    }
+
+    .status-indicator.connected {
+      background-color: #44ff44;
+    }
+
+    .section {
+      margin-bottom: 25px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #f5576c;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #f5576c;
+      padding-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      font-family: 'Courier New', monospace;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #f5576c;
+      box-shadow: 0 0 0 3px rgba(245, 87, 108, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    button {
+      background-color: #f5576c;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #f093fb;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .messages-container {
+      background-color: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 15px;
+      min-height: 200px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .message {
+      background: white;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-left: 4px solid #f5576c;
+      border-radius: 3px;
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .message.sent {
+      background-color: #e8f5e9;
+      border-left-color: #4caf50;
+    }
+
+    .message.received {
+      background-color: #fff3e0;
+      border-left-color: #ff9800;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    .message-topic {
+      font-weight: 600;
+      color: #f5576c;
+      font-size: 12px;
+    }
+
+    .clear-btn {
+      background-color: #ff6b6b;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .clear-btn:hover {
+      background-color: #ff5555;
+    }
+
+    .info-box {
+      background-color: #ffe8f0;
+      border-left: 4px solid #f5576c;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 3px;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .button-group button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌐 Web Service 2</h1>
+    <div class="status">
+      <div class="status-indicator" id="statusIndicator"></div>
+      <span id="statusText">Відключено</span>
+    </div>
+
+    <div class="info-box">
+      📡 MQTT брокер: Mosquitto | Клієнт: Web Service 2 | Протокол: WebSocket
+    </div>
+
+    <!-- Підключення -->
+    <div class="section">
+      <div class="section-title">🔌 Підключення</div>
+      <div class="form-group">
+        <label for="broker">Адреса брокера MQTT:</label>
+        <input type="text" id="broker" value="localhost" placeholder="localhost">
+      </div>
+      <div class="form-group">
+        <label for="port">Порт WebSocket:</label>
+        <input type="number" id="port" value="9001" placeholder="9001">
+      </div>
+      <div class="form-group">
+        <label for="clientId">ID Клієнта:</label>
+        <input type="text" id="clientId" value="web2-client" placeholder="web2-client">
+      </div>
+      <div class="button-group">
+        <button onclick="connectMQTT()">Підключитися</button>
+        <button onclick="disconnectMQTT()" style="background-color: #ff6b6b;">Відключитися</button>
+      </div>
+    </div>
+
+    <!-- Публікація -->
+    <div class="section">
+      <div class="section-title">📤 Публікація повідомлення</div>
+      <div class="form-group">
+        <label for="topic">Тема (Topic):</label>
+        <input type="text" id="topic" value="test/message" placeholder="test/message">
+      </div>
+      <div class="form-group">
+        <label for="message">Повідомлення:</label>
+        <textarea id="message" placeholder="Введіть повідомлення..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="qos">QoS:</label>
+        <select id="qos">
+          <option value="0">0 - At most once</option>
+          <option value="1" selected>1 - At least once</option>
+          <option value="2">2 - Exactly once</option>
+        </select>
+      </div>
+      <button onclick="publishMessage()" style="width: 100%;">Отправити повідомлення</button>
+    </div>
+
+    <!-- Підписка -->
+    <div class="section">
+      <div class="section-title">📥 Підписка на теми</div>
+      <div class="form-group">
+        <label for="subscribeTopic">Тема для підписки:</label>
+        <input type="text" id="subscribeTopic" value="test/#" placeholder="test/#">
+      </div>
+      <div class="form-group">
+        <label for="subQos">QoS:</label>
+        <select id="subQos">
+          <option value="0">0 - At most once</option>
+          <option value="1" selected>1 - At least once</option>
+          <option value="2">2 - Exactly once</option>
+        </select>
+      </div>
+      <button onclick="subscribeTopic()" style="width: 100%;">Підписатися</button>
+    </div>
+
+    <!-- Повідомлення -->
+    <div class="section">
+      <div class="section-title">💬 Повідомлення</div>
+      <div class="messages-container" id="messagesContainer"></div>
+      <button class="clear-btn" onclick="clearMessages()">Очистити</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.0.0/dist/mqtt.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
