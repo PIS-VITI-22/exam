@@ -1,5 +1,6 @@
 export class Adaptee {
     public specificRequest(): string {
-        return ".евобтсорез інещівівоп єттиД";
+        // Це рядок "Патерн Адаптер працює чудово!" задом наперед
+        return "!оводуч єюцарп ретпадА нретаП";
     }
 }
