@@ -1,0 +1,13 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/examples/state-example.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/examples/state-example.js"
+  },
+  "devDependencies": {
+    "typescript": "^4.9.5"
+  }
+}
