@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Web2 EMQX Chat</title>
+</head>
+<body>
+  <h1>Web2 MQTT Client (EMQX)</h1>
+  <div>
+    <label>Topic: <input id="topic" value="exam/chat" /></label><br />
+    <label>Message: <input id="msg" value="Hello from web2" /></label>
+    <button id="send">Send</button>
+  </div>
+  <div>
+    <strong>Received:</strong>
+    <pre id="log" style="max-height: 300px; overflow: auto; border: 1px solid #ccc; padding: 8px;"></pre>
+  </div>
+
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script>
+    const client = mqtt.connect('ws://localhost:8083/mqtt', { clientId: 'web2_' + Math.random().toString(16).slice(2) });
+    const log = document.getElementById('log');
+    const topicInput = document.getElementById('topic');
+    const msgInput = document.getElementById('msg');
+
+    client.on('connect', () => {
+      append('Connected to EMQX via WebSocket');
+      client.subscribe(topicInput.value);
+    });
+
+    client.on('message', (topic, message) => {
+      append(`[${new Date().toLocaleTimeString()}] ${topic}: ${message.toString()}`);
+    });
+
+    document.getElementById('send').addEventListener('click', () => {
+      const topic = topicInput.value || 'exam/chat';
+      const text = msgInput.value || '';
+      client.publish(topic, text);
+      append(`Sent: ${text}`);
+    });
+
+    function append(text) {
+      log.textContent += text + '\n';
+      log.scrollTop = log.scrollHeight;
+    }
+  </script>
+</body>
+</html>

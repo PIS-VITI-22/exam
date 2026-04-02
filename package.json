@@ -1,0 +1,11 @@
+{
+  "name": "exameemq-demo",
+  "version": "1.0.0",
+  "description": "EMQX event-driven demo with two web clients",
+  "scripts": {
+    "start": "npx http-server ./src -p 8080"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
