@@ -1,0 +1,26 @@
+{
+  "name": "dependency-inversion-principle",
+  "version": "1.0.0",
+  "description": "Demonstration of Dependency Inversion Principle (DIP) with antipattern and refactored examples",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "antipattern": "ts-node src/DIP/antipattern/index.ts",
+    "refactored": "ts-node src/DIP/refactored/index.ts"
+  },
+  "keywords": [
+    "SOLID",
+    "Dependency Inversion Principle",
+    "Design Patterns",
+    "TypeScript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  }
+}
