@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <title>Web2 MQTT Chat</title>
+  <style>body{font-family:Arial,Helvetica,sans-serif;margin:20px;}textarea{width:100%;height:120px;}#messages{border:1px solid #ccc;min-height:200px;padding:10px;white-space:pre-wrap;}</style>
+</head>
+<body>
+  <h1>Web2 MQTT клієнт</h1>
+  <p>Підключається до <b>ws://localhost:9001</b> і публікує/отримує topic <code>exam/chat</code>.</p>
+  <button id="connect">Підключитися</button>
+  <button id="disconnect" disabled>Відключитися</button>
+  <div>
+    <input id="text" type="text" placeholder="Повідомлення..." style="width:80%;" />
+    <button id="send">Надіслати</button>
+  </div>
+  <div id="messages"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/mqttws31.min.js"></script>
+  <script>
+    const host='localhost'; const port=9001;
+    const client = new Paho.MQTT.Client(host, port, 'web2-' + Date.now());
+    const topic='exam/chat';
+    const messages=document.getElementById('messages');
+    function log(msg){messages.textContent += msg + '\n'; messages.scrollTop = messages.scrollHeight;}
+    client.onConnectionLost = response => {log('Втрата зʼєднання:' + response.errorMessage); document.getElementById('connect').disabled=false; document.getElementById('disconnect').disabled=true;};
+    client.onMessageArrived = m => log('[recv] ' + m.destinationName + ' -> ' + m.payloadString);
+    document.getElementById('connect').onclick = ()=>{
+      client.connect({onSuccess:()=>{log('Підключено'); document.getElementById('connect').disabled=true; document.getElementById('disconnect').disabled=false; client.subscribe(topic); log('Підписано на '+topic); }, onFailure:(e)=>log('Помилка підключення: '+e.errorMessage), useSSL:false, timeout:10});
+    };
+    document.getElementById('disconnect').onclick = ()=>{client.disconnect(); log('Відключено'); document.getElementById('connect').disabled=false; document.getElementById('disconnect').disabled=true;};
+    document.getElementById('send').onclick = ()=>{
+      const t=document.getElementById('text'); if(!t.value) return; const m=new Paho.MQTT.Message('web2: '+t.value); m.destinationName=topic; client.send(m); log('[send] '+m.payloadString); t.value='';
+    };
+  </script>
+</body>
+</html>
