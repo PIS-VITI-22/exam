@@ -1,0 +1,13 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "Factory Method Pattern Exam",
+  "scripts": {
+    "start": "npx tsx src/creational/factory/index.ts",
+    "build": "npx tsc",
+    "start:prod": "node src/creational/factory/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
