@@ -1,0 +1,15 @@
+{
+  "name": "exam-state-test16",
+  "version": "1.0.0",
+  "description": "Test 16 — State pattern implementation in TypeScript",
+  "main": "dist/src/behavioral/State/example.js",
+  "scripts": {
+    "build": "tsc",
+    "example": "ts-node src/behavioral/State/example.ts",
+    "start": "node dist/src/behavioral/State/example.js"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2"
+  }
+}
