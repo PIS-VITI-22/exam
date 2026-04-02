@@ -1,0 +1,24 @@
+# Залежності (node_modules)
+node_modules/
+jspm_packages/
+
+# Результати компіляції (якщо використовуєте tsc)
+dist/
+out/
+build/
+*.tsbuildinfo
+
+# Логи
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Налаштування IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Операційна система
+.DS_Store
+Thumbs.db
