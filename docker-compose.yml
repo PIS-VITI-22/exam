@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  hivemq:
+    image: eclipse-mosquitto:latest
+    container_name: hivemq-broker
+    ports:
+      - "1883:1883"    # MQTT Protocol
+      - "9001:9001"    # WebSocket
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - mqtt-network
+
+  web-server:
+    image: node:18-alpine
+    container_name: mqtt-web-server
+    working_dir: /app
+    volumes:
+      - ./src:/app/src
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./tsconfig.web.json:/app/tsconfig.web.json
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    command: sh -c "npm install && npm run build && npm run copy:html && npm run dev"
+    depends_on:
+      - hivemq
+    networks:
+      - mqtt-network
+    environment:
+      - MQTT_HOST=hivemq
+      - MQTT_PORT=1883
+
+networks:
+  mqtt-network:
+    driver: bridge
