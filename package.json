@@ -1,0 +1,19 @@
+{
+  "name": "design-patterns-exam",
+  "version": "1.0.0",
+  "description": "Factory Method Design Pattern Implementation in TypeScript",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/examples/main.js",
+    "dev": "ts-node examples/main.ts"
+  },
+  "keywords": ["design-patterns", "factory-method", "typescript"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "typescript": "^4.9.0",
+    "ts-node": "^10.9.0"
+  }
+}
