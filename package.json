@@ -1,0 +1,12 @@
+{
+  "name": "factory-pattern-exam",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "ts-node examples/index.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0",
+    "@types/node": "^20.0.0"
+  }
+}
