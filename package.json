@@ -1,0 +1,13 @@
+{
+  "name": "facade-pattern-exam",
+  "version": "1.0.0",
+  "description": "Facade pattern implementation in TypeScript",
+  "main": "examples/example.js",
+  "scripts": {
+    "start": "ts-node examples/example.ts"
+  },
+  "dependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.3"
+  }
+}
