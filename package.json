@@ -1,0 +1,17 @@
+{
+  "name": "exam-factory-method",
+
+  "version": "1.0.0",
+
+  "main": "index.js",
+  "license": "MIT",
+  
+  "scripts": {
+    "start": "ts-node examples/factory-method-example.ts",
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "ts-node": "^10.0.0",
+    "typescript": "^4.0.0"
+  }
+}
