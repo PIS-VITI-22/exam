@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web2 - Sender</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+    <h2>Сервіс 2: Відправник</h2>
+    <input type="text" id="msgInput" placeholder="Введіть повідомлення">
+    <button onclick="send()">Надіслати</button>
+
+    <script>
+        const ws = new WebSocket('ws://localhost:15674/ws');
+        const client = Stomp.over(ws);
+
+        client.connect('guest', 'guest', () => {}, (err) => console.error(err), '/');
+
+        function send() {
+            const text = document.getElementById('msgInput').value;
+            client.send('/exchange/amq.topic/test.key', {}, text);
+        }
+    </script>
+</body>
+</html>

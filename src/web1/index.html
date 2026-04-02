@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web1 - Receiver</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+    <h2>Сервіс 1: Отримувач</h2>
+    <div id="messages" style="border: 1px solid #ccc; height: 200px; overflow-y: scroll;"></div>
+
+    <script>
+        const ws = new WebSocket('ws://localhost:15674/ws');
+        const client = Stomp.over(ws);
+
+        client.connect('guest', 'guest', () => {
+            console.log('Connected to RabbitMQ');
+            client.subscribe('/exchange/amq.topic/test.key', (message) => {
+                const div = document.createElement('div');
+                div.innerText = `Отримано: ${message.body}`;
+                document.getElementById('messages').appendChild(div);
+            });
+        }, (err) => console.error(err), '/');
+    </script>
+</body>
+</html>
