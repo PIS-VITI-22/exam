@@ -1,0 +1,23 @@
+{
+  "name": "state-pattern-typescript",
+  "version": "1.0.0",
+  "description": "Behavioral Design Pattern – State implemented in TypeScript",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node examples/BasicExample.ts",
+    "example:basic": "ts-node examples/BasicExample.ts",
+    "example:traffic": "ts-node examples/TrafficLightExample.ts"
+  },
+  "keywords": [
+    "design-patterns",
+    "state",
+    "behavioral",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
