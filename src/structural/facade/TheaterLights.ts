@@ -1,13 +1,13 @@
 export class TheaterLights {
   on(): void {
-    console.log("Theater lights are on");
+    console.log("Театральне освітлення увімкнено");
   }
 
   off(): void {
-    console.log("Theater lights are off");
+    console.log("Театральне освітлення вимкнено");
   }
 
   dim(level: number): void {
-    console.log(`Theater lights dimmed to ${level}%`);
+    console.log(`Театральне освітлення приглушено до ${level}%`);
   }
 }

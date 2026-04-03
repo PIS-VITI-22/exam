@@ -12,7 +12,7 @@ export class HomeTheaterFacade {
   ) {}
 
   watchMovie(movie: string): void {
-    console.log("Get ready to watch a movie...");
+    console.log("Готуйтеся до перегляду фільму...");
     this.lights.dim(10);
     this.projector.on();
     this.projector.wideScreenMode();
@@ -23,7 +23,7 @@ export class HomeTheaterFacade {
   }
 
   endMovie(): void {
-    console.log("Shutting movie theater down...");
+    console.log("Вимикаємо домашній кінотеатр...");
     this.dvd.stop();
     this.dvd.off();
     this.amp.off();

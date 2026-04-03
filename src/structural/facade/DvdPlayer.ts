@@ -1,17 +1,17 @@
 export class DvdPlayer {
   on(): void {
-    console.log("DVD Player is on");
+    console.log("DVD-програвач увімкнено");
   }
 
   off(): void {
-    console.log("DVD Player is off");
+    console.log("DVD-програвач вимкнено");
   }
 
   play(movie: string): void {
-    console.log(`DVD Player playing "${movie}"`);
+    console.log(`DVD-програвач відтворює "${movie}"`);
   }
 
   stop(): void {
-    console.log("DVD Player stopped");
+    console.log("DVD-програвач зупинено");
   }
 }

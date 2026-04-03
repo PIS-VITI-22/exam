@@ -1,13 +1,13 @@
 export class Amplifier {
   on(): void {
-    console.log("Amplifier is on");
+    console.log("Підсилювач увімкнено");
   }
 
   off(): void {
-    console.log("Amplifier is off");
+    console.log("Підсилювач вимкнено");
   }
 
   setVolume(level: number): void {
-    console.log(`Amplifier volume set to ${level}`);
+    console.log(`Гучність підсилювача встановлено на ${level}`);
   }
 }
