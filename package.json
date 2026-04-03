@@ -1,0 +1,17 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "Final exam Design Patterns and examples",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npx ts-node examples/state-example.ts",
+    "test": "echo \"No tests configured\" && exit 0"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.11.18",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.5.4"
+  }
+}
