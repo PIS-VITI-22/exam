@@ -1,0 +1,21 @@
+{
+  "name": "solid-isp-exam",
+  "version": "1.0.0",
+  "description": "Interface Segregation Principle — антипатерн та рефакторинг (TypeScript)",
+  "main": "dist/index.js",
+  "scripts": {
+    "antipattern": "ts-node src/ISP/antipattern/index.ts",
+    "refactored": "ts-node src/ISP/refactored/index.ts",
+    "demo": "npm run antipattern && echo '' && npm run refactored",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["SOLID", "ISP", "TypeScript", "design-patterns"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2",
+    "@types/node": "^20.12.7"
+  }
+}

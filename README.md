@@ -1,485 +1,258 @@
-# Final Exam
+# Interface Segregation Principle (ISP) — TypeScript
 
-> Final exam for checking student knowledge and practical skills
+> **SOLID Принцип №4:** Клієнти не повинні залежати від інтерфейсів, які вони не використовують.
+> — Robert C. Martin
 
-## Test 1:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  Kafka, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## Зміст
 
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+- [Про принцип](#про-принцип)
+- [Структура проєкту](#структура-проєкту)
+- [Антипатерн](#антипатерн-порушення-isp)
+- [Рефакторинг](#рефакторинг-дотримання-isp)
+- [Порівняння підходів](#порівняння-підходів)
+- [Як запустити](#як-запустити)
 
-```
-## Test 2:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  RabbitMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## Про принцип
 
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+**Interface Segregation Principle (ISP)** — четвертий принцип SOLID, сформульований Робертом Мартіном.
+
+> *"Make fine-grained interfaces that are client-specific."*
+
+### Що це означає на практиці:
+
+- **Не** створюй великі "жирні" інтерфейси, які охоплюють все підряд.
+- **Так**: розбий їх на невеликі, чітко сфокусовані контракти.
+- Клас повинен реалізовувати **лише ті методи**, які він справді підтримує.
+
+### Ознаки порушення ISP:
+
+| Симптом | Що означає |
+|---|---|
+| `throw new Error("Not implemented")` | Клас змушений реалізовувати непотрібний метод |
+| Порожні методи-заглушки | Інтерфейс містить зайві контракти |
+| Каскадні зміни при додаванні методу | Інтерфейс занадто широкий |
+| Важке мокування у тестах | Мок мусить реалізовувати багато непотрібного |
+
+---
+
+## Структура проєкту
 
 ```
-
-## Test 3:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  ActiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
+exam/
+├── src/
+│   └── ISP/
+│       ├── antipattern/
+│       │   └── index.ts       # ❌ Порушення ISP — "жирний" інтерфейс
+│       └── refactored/
+│           └── index.ts       # ✅ Дотримання ISP — сегреговані інтерфейси
+├── .editorconfig
+├── .gitignore
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+---
 
+## Антипатерн: Порушення ISP
+
+**Файл:** `src/ISP/antipattern/index.ts`
+
+### Проблема — один "жирний" інтерфейс:
+
+```typescript
+// ❌ АНТИПАТЕРН: все в одному інтерфейсі
+interface IWorker {
+  work(): void;
+  eat(): void;           // Потрібно лише людям
+  sleep(): void;         // Потрібно лише людям
+  writeCode(): void;     // Потрібно лише розробникам
+  conductMeeting(): void;// Потрібно лише менеджерам
+  repairEquipment(): void;// Потрібно лише технікам
+  designUI(): void;      // Потрібно лише дизайнерам
+}
 ```
 
-## Test 4:
+### Наслідки для кожного класу:
 
-> Реалізовати породжуючий патерн factory, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+```typescript
+// ❌ Robot не їсть і не спить — але змушений реалізовувати!
+class Robot implements IWorker {
+  eat(): void {
+    console.log("🤖 Cannot eat, ignoring..."); // Безглузда заглушка
+  }
+  sleep(): void {
+    console.log("🤖 Cannot sleep, ignoring..."); // Безглузда заглушка
+  }
+  designUI(): void {
+    throw new Error("Robot cannot design UI!"); // 💥 Runtime Error
+  }
+  // ...
+}
 ```
 
-## Test 5:
-
-> Реалізовати породжуючий патерн factory-method, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
+### Діаграма проблеми:
 
 ```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory-method
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 6:
-
-> Реалізовати породжуючий патерн builder, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── builder
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 7:
-
-> Реалізовати породжуючий патерн singleton, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── singleton
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 8:
-
-> Реалізовати структурний патерн adapter, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── adapter
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 9:
-
-> Реалізовати структурний патерн facade, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── facade
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 10:
-
-> Реалізовати структурний патерн decorator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── decorator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 11:
-
-> Реалізовати поведінковий патерн strategy, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── strategy
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+IWorker (жирний інтерфейс)
+├── work()
+├── eat()            ←─── Robot реалізує порожньою заглушкою
+├── sleep()          ←─── Robot реалізує порожньою заглушкою
+├── writeCode()      ←─── Manager кидає Error
+├── conductMeeting() ←─── Developer кидає Error
+├── repairEquipment()←─── Developer, Manager кидають Error
+└── designUI()       ←─── Robot, Manager кидають Error
 ```
 
-## Test 12:
+---
 
-> Реалізовати поведінковий патерн observer, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+## Рефакторинг: Дотримання ISP
 
-### Directory Structure
+**Файл:** `src/ISP/refactored/index.ts`
 
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── observer
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+### Рішення — атомарні, сфокусовані інтерфейси:
 
-```
-
-## Test 13:
-
-> Реалізовати поведінковий патерн Iterator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Iterator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 14:
-
-> Реалізовати поведінковий патерн Command, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Command
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 15:
-
-> Реалізовати поведінковий патерн Mediator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Mediator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 16:
-
-> Реалізовати поведінковий патерн State, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── State
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+```typescript
+// ✅ Кожен інтерфейс — одна відповідальність
+interface IWorkable       { work(): void; }
+interface IFeedable       { eat(): void; }
+interface ISleepable      { sleep(): void; }
+interface ICodable        { writeCode(): void; }
+interface IMeetingConductor { conductMeeting(): void; }
+interface IRepairable     { repairEquipment(): void; }
+interface IUIDesignable   { designUI(): void; }
 ```
 
-## Test 17:
+### Складені типи через intersection types:
 
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Single Responsibility Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── SRP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 18:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Open Close Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── OCP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 19:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Liskov Substitution Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── LSP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 20:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Interface Segregation Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── ISP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 21:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Dependency Inversion Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── DIP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 22:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер Mosquitto, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <mqtt>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 23:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер EMQX, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+```typescript
+// ✅ Гнучке комбінування без примусу
+type IDeveloperContract = IWorkable & IFeedable & ISleepable & ICodable;
+type IManagerContract   = IWorkable & IFeedable & ISleepable & IMeetingConductor;
+type IRobotContract     = IWorkable & ICodable & IRepairable;
+type IDesignerContract  = IWorkable & IFeedable & ISleepable & IUIDesignable;
 ```
 
-## Test 24:
+### Тепер кожен клас — лише потрібне:
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокера HiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+```typescript
+// ✅ Robot: без eat() та sleep() — бо роботи не їдять і не сплять
+class Robot implements IRobotContract {
+  work():            void { console.log("🤖 Executing task..."); }
+  writeCode():       void { console.log("🤖 Generating code..."); }
+  repairEquipment(): void { console.log("🔧 Repairing with precision..."); }
+  // Ніяких заглушок. Ніяких throw Error. Чисто.
+}
+```
+
+### Поліморфізм через малі інтерфейси:
+
+```typescript
+// ✅ Функції залежать лише від того, що їм потрібно
+function lunchBreak(feedable: IFeedable[]): void {
+  feedable.forEach(f => f.eat()); // Robot сюди не потрапить
+}
+
+function codeReview(coders: ICodable[]): void {
+  coders.forEach(c => c.writeCode()); // Manager сюди не потрапить
+}
+```
+
+### Діаграма рішення:
 
 ```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+IWorkable ──────────────────────────── всі реалізують
+IFeedable ──────── Human, Manager, Designer (не Robot)
+ISleepable ─────── Human, Manager, Designer (не Robot)
+ICodable ────────── Developer, Robot, Fullstack
+IMeetingConductor ── Manager
+IRepairable ──────── Robot
+IUIDesignable ────── Designer, Fullstack
+```
+
+---
+
+## Порівняння підходів
+
+| Критерій | ❌ Антипатерн | ✅ Рефакторинг |
+|---|---|---|
+| Розмір інтерфейсу | Один великий (7 методів) | 7 малих (по 1 методу) |
+| Заглушки у класах | Присутні (`eat()` у Robot) | Відсутні |
+| Runtime помилки | Можливі (`throw Error`) | Неможливі на рівні типів |
+| Тестування | Мок реалізує 7 методів | Мок реалізує 1–2 методи |
+| Додавання нового класу | Треба реалізувати всі 7 | Лише потрібні інтерфейси |
+| Додавання нового методу | Зачіпає всі класи | Лише зацікавлені класи |
+| Читабельність | Складно зрозуміти контракт | Одразу видно, що вміє клас |
+
+---
+
+## Як запустити
+
+```bash
+# Встановити залежності
+npm install
+
+# ❌ Запустити антипатерн (побачити помилки)
+npm run antipattern
+
+# ✅ Запустити рефакторинг (чиста робота)
+npm run refactored
+
+# Запустити обидва послідовно
+npm run demo
+
+# Перевірка типів без компіляції
+npm run typecheck
+```
+
+### Очікуваний вивід антипатерну:
 
 ```
+=== АНТИПАТЕРН: Жирний інтерфейс (ISP Violation) ===
+
+👨‍💻 Developer: writing features...
+⌨️  Developer: coding TypeScript...
+❌ Помилка: Developer does not conduct meetings!
+...
+❌ Помилка: Robot cannot design UI!
+...
+❌ Помилка: Manager does not write code!
+```
+
+### Очікуваний вивід рефакторингу:
+
+```
+=== РЕФАКТОРИНГ: Дотримання ISP ===
+
+📌 Робочий день розпочато:
+  👨‍💻 Олег: виконую задачі зі спринту...
+  📊 Ірина: координую команду та пріоритети...
+  🤖 Bot-3000: виконую задачу з черги...
+  🎨 Софія: опрацьовую дизайн-систему...
+  🚀 Дмитро: розробляю і frontend, і backend...
+...
+🧪 Перевірка ізоляції контрактів:
+  Олег       | код: ✅ | їсть: ✅ | наради: ❌ | дизайн: ❌ | ремонт: ❌
+  Ірина      | код: ❌ | їсть: ✅ | наради: ✅ | дизайн: ❌ | ремонт: ❌
+  Bot-3000   | код: ✅ | їсть: ❌ | наради: ❌ | дизайн: ❌ | ремонт: ✅
+  Софія      | код: ❌ | їсть: ✅ | наради: ❌ | дизайн: ✅ | ремонт: ❌
+  Дмитро     | код: ✅ | їсть: ✅ | наради: ❌ | дизайн: ✅ | ремонт: ❌
+```
+
+---
+
+## Ключові висновки
+
+1. **ISP — це про клієнтів, не про реалізації.** Питання не "який клас це реалізує?", а "хто від цього залежить?".
+
+2. **Малі інтерфейси легше мокувати.** У тестах достатньо реалізувати лише 1–2 методи.
+
+3. **ISP і SRP — синергія.** Малий інтерфейс = єдина відповідальність.
+
+4. **Intersection types у TypeScript** дозволяють зручно комбінувати інтерфейси без порушення ISP.
+
+5. **Відсутність `throw new Error("Not implemented")`** — найкраща ознака дотримання ISP.
