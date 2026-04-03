@@ -1,0 +1,15 @@
+{
+  "name": "mediator-pattern-restaurant",
+  "version": "1.0.0",
+  "description": "Mediator pattern implementation in TypeScript with restaurant theme",
+  "main": "dist/behavioral/Mediator/index.js",
+  "scripts": {
+    "mediator": "tsc && node dist/behavioral/Mediator/index.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^4.9.0",
+    "ts-node": "^10.9.0",
+    "@types/node": "^18.0.0"
+  }
+}
