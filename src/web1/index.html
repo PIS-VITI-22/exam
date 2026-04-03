@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test 2 RabbitMQ Web1</title>
+  <style>body{font-family:Arial; max-width:860px; margin: 18px auto;}textarea{width:100%;height:90px;}</style>
+</head>
+<body>
+  <h1>Test 2 RabbitMQ</h1>
+  <p>Сервер: RabbitMQ Web-STOMP (ws://localhost:15674/ws)</p>
+  <p>Очікувана черга: <strong>/queue/rabbit-test2</strong></p>
+
+  <button id="connectBtn">Пiдключитись</button>
+  <button id="disconnectBtn" disabled>Вiдключитись</button>
+
+  <h2>Вiдправка</h2>
+  <textarea id="messageIn">Привiт з web1 (RabbitMQ)</textarea><br/>
+  <button id="sendBtn" disabled>Вiдправити</button>
+
+  <h2>Отримано</h2>
+  <ul id="received"></ul>
+
+  <script src="../config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <script>
+    const config = (window.brokerConfig && window.brokerConfig.rabbit) || {};
+    const connectBtn = document.getElementById('connectBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const received = document.getElementById('received');
+    const messageIn = document.getElementById('messageIn');
+    const serverInfo = document.createElement('p');
+
+    let stompClient = null;
+
+    function addMessage(text) {
+      const li = document.createElement('li');
+      li.textContent = text;
+      received.prepend(li);
+    }
+
+    function setStatus() {
+      document.querySelector('p:first-of-type').textContent = 'Сервер: ' + (config.connectionDescription || 'настроюйте config.js');
+      document.querySelector('p:nth-of-type(2) strong').textContent = config.queue || '...';
+    }
+
+    setStatus();
+
+    connectBtn.addEventListener('click', () => {
+      const socket = new WebSocket(config.wsUrl);
+      stompClient = Stomp.over(socket);
+      stompClient.connect(config.username, config.password, (frame) => {
+        addMessage('Підключено: '+frame);
+        connectBtn.disabled = true;
+        disconnectBtn.disabled = false;
+        sendBtn.disabled = false;
+        stompClient.subscribe(config.queue, (msg) => {
+          addMessage('Від RabbitMQ: '+msg.body);
+        });
+      }, (error) => {
+        addMessage('Помилка: '+error);
+      });
+    });
+
+    disconnectBtn.addEventListener('click', () => {
+      if (stompClient) {
+        stompClient.disconnect(() => {
+          addMessage('Відключено');
+          connectBtn.disabled = false;
+          disconnectBtn.disabled = true;
+          sendBtn.disabled = true;
+        });
+      }
+    });
+
+    sendBtn.addEventListener('click', () => {
+      const body = messageIn.value.trim();
+      if (!body || !stompClient) return;
+      stompClient.send(config.queue, {}, body);
+      addMessage('Відправлено: ' + body);
+    });
+  </script>
+</body>
+</html>

@@ -68,6 +68,189 @@
 
 ```
 
+---
+
+## 🚀 Test 2 (RabbitMQ) та Test 3 (ActiveMQ) - Практичний гайд запуску
+
+### 📋 Передумови
+
+- Python 3.x встановлений
+- Браузер (Chrome, Firefox, Edge)
+- Постман (опціонально, для тестування WebSocket)
+- RabbitMQ та ActiveMQ брокери доступні (в мережі / локально)
+
+### ✅ Для запуску БЕЗ Docker:
+
+#### 1. Запуск локального HTTP-сервера
+
+Відкрий термінал у папці проєкту:
+
+```bash
+cd c:\Users\kolab\OneDrive\Desktop\Baza_exam\exam
+python -m http.server 8000
+```
+
+После того як сервер запуститься, отримаєш:
+```
+Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
+```
+
+#### 2. Перевірка доступу до сторінок
+
+У новому терміналі (коли першотерміналь працює):
+
+```bash
+curl -I http://localhost:8000/src/web1/index.html
+curl -I http://localhost:8000/src/web2/index.html
+```
+
+Очікуваний результат:
+```
+HTTP/1.0 200 OK
+```
+
+#### 3. Налаштування з'єднання до брокерів
+
+Відкрий файл `src/config.js` та уважно вкажи хости/порти твоїх RabbitMQ та ActiveMQ:
+
+```javascript
+window.brokerConfig = {
+  rabbit: {
+    wsUrl: 'ws://localhost:15674/ws',      /* ← заміни на твій RabbitMQ хост */
+    username: 'guest',
+    password: 'guest',
+    queue: '/queue/rabbit-test2'
+  },
+  activemq: {
+    wsUrl: 'ws://localhost:61614/stomp',   /* ← заміни на твій ActiveMQ хост */
+    username: 'admin',
+    password: 'admin',
+    queue: '/queue/activemq-test3'
+  }
+};
+```
+
+#### 4. Відкрий сторінки в браузері
+
+- **Test 2 (RabbitMQ)**: `http://localhost:8000/src/web1/index.html`
+- **Test 3 (ActiveMQ)**: `http://localhost:8000/src/web2/index.html`
+
+Додатково (якщо брокери підтримують WebUI):
+- RabbitMQ Management: `http://localhost:15672` (guest/guest)
+- ActiveMQ Console: `http://localhost:8161` (admin/admin)
+
+---
+
+### 🧪 Тестування функціональності
+
+#### Сценарій 1: Одна сторінка (базова перевірка)
+
+1. Відкрий `web1/index.html`
+2. Натисни `Пiдключитись`
+3. Очікуй в логі: `Підключено: ...`
+4. Введи текст: "Тест повідомлення"
+5. Натисни `Вiдправити`
+6. Очікуй в логі: `Відправлено: ...` + можливо `Від RabbitMQ: ...`
+
+**Успіх**: Повідомлення відображається в журналі.
+
+---
+
+#### Сценарій 2: Крос-клієнт (браузер ↔ браузер)
+
+1. Відкрий дві вкладки:
+   - Вкладка A: `http://localhost:8000/src/web1/index.html`
+   - Вкладка B: `http://localhost:8000/src/web1/index.html` (або web2 з інших брокерів)
+
+2. На обох натисни `Пiдключитись`
+
+3. На вкладці A: слово "Hello" → `Вiдправити`
+
+4. На вкладці B: очікуй `Від RabbitMQ: Hello`
+
+**Успіх**: Один браузер видить повідомлення іншого через брокер.
+
+---
+
+#### Сценарій 3: Крос-протокольність (Postman + браузер)
+
+##### Для RabbitMQ:
+
+1. Відкрий Postman
+2. Нова таб → WebSocket
+3. URL: `ws://localhost:15674/ws`
+4. Натисни `Connect`
+5. Надіслати STOMP-команду (за потреби адаптуй для твого брокера):
+   ```
+   CONNECT
+   accept-version:1.2
+   host:localhost
+   login:guest
+   passcode:guest
+   
+   
+   ```
+6. Надішли SUBSCRIBE:
+   ```
+   SUBSCRIBE
+   id:sub-0
+   destination:/queue/rabbit-test2
+   
+   
+   ```
+7. Надіслай SEND:
+   ```
+   SEND
+   destination:/queue/rabbit-test2
+   
+   Привiт з Postman
+   ```
+
+8. Переключись на вкладку` web1/index.html` → очікуй в логі: `Від RabbitMQ: Привiт з Postman`
+
+##### Для ActiveMQ:
+
+Те ж саме, але:
+- URL: `ws://localhost:61614/stomp`
+- Queue: `/queue/activemq-test3`
+- Credentials: `admin/admin`
+
+**Успіх**: Повідомлення з Postman (TCP) отримане на JS-клієнті.
+
+---
+
+### 🔍 Діагностика помилок
+
+| Помилка | Причина | Рішення |
+|---------|---------|--------|
+| `WebSocket is closed` | Брокер недоступний | Перевір хост/порт у `config.js` |
+| `Помилка: Error: Network error` | З'єднання заблоковане | Перевір firewall, WebSocket порти |
+| HTTP 404 при curl | Сервер не запущено | Запусти `python -m http.server 8000` |
+| `CONNECT frame` error | Невірні креденшали | Перевір user/pass у `config.js` |
+
+---
+
+### 📊 Очікувані результати для залік
+
+✅ **RabbitMQ (Test 2)**:
+- Веб-інтерфейс web1 с STOMP-клієнтом на базі JS
+- Черга `/queue/rabbit-test2` активна
+- Кросс-браузерна передача повідомлень
+- STOMP WebSocket на порті 15674
+
+✅ **ActiveMQ (Test 3)**:
+- Веб-інтерфейс web2 з STOMP-клієнтом на базі JS
+- Черга `/queue/activemq-test3` активна
+- Кросс-браузерна передача повідомлень
+- STOMP WebSocket на порті 61614
+
+✅ **Крос-протокольність**:
+- Postman WebSocket → JavaScript клієнт (RabbitMQ)
+- Postman WebSocket → JavaScript клієнт (ActiveMQ)
+- Повідомлення успішно доставлені
+
+---
+
 ## Test 4:
 
 > Реалізовати породжуючий патерн factory, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
