@@ -1,0 +1,14 @@
+{
+  "name": "exam-singleton",
+  "version": "1.0.0",
+  "description": "Implementation of Singleton creational pattern in TypeScript",
+  "main": "src/creational/singleton/main.ts",
+  "scripts": {
+    "singleton": "ts-node src/creational/singleton/main.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  }
+}
