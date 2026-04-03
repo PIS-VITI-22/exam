@@ -1,485 +1,118 @@
-# Final Exam
+# Випускний іспит
 
-> Final exam for checking student knowledge and practical skills
+> Заключний іспит для перевірки знань та практичних навичок студентів
 
-## Test 1:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  Kafka, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## Тест 1: Interface Segregation Principle (ISP)
 
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+**Тема:** Розумний будинок (Smart Home System)
 
-```
-## Test 2:
+### Суть принципу
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  RabbitMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+> **ISP** — клієнти не повинні залежати від методів, які вони не використовують.
+> Краще мати кілька маленьких спеціалізованих інтерфейсів, ніж один великий загальний.
+
+---
+
+## Структура каталогів
 
 ```
 ├── exam
 │   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-
-## Test 3:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  ActiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-
-## Test 4:
-
-> Реалізовати породжуючий патерн factory, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-
-## Test 5:
-
-> Реалізовати породжуючий патерн factory-method, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory-method
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 6:
-
-> Реалізовати породжуючий патерн builder, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── builder
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 7:
-
-> Реалізовати породжуючий патерн singleton, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── singleton
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 8:
-
-> Реалізовати структурний патерн adapter, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── adapter
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 9:
-
-> Реалізовати структурний патерн facade, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── facade
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 10:
-
-> Реалізовати структурний патерн decorator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── decorator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 11:
-
-> Реалізовати поведінковий патерн strategy, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── strategy
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-
-## Test 12:
-
-> Реалізовати поведінковий патерн observer, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── observer
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-
-## Test 13:
-
-> Реалізовати поведінковий патерн Iterator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Iterator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 14:
-
-> Реалізовати поведінковий патерн Command, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Command
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 15:
-
-> Реалізовати поведінковий патерн Mediator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Mediator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 16:
-
-> Реалізовати поведінковий патерн State, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── State
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-
-## Test 17:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Single Responsibility Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── SRP 
+│   │   ├── ISP
 │   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
+│   │   │   │   └── SmartDevice
+│   │   │   │       ├── ISmartDevice.ts   ← "Товстий" інтерфейс
+│   │   │   │       ├── SmartLight.ts     ← Змушена реалізовувати зайве
+│   │   │   │       ├── SmartThermostat.ts
+│   │   │   │       └── index.ts
+│   │   │   └── refactored
+│   │   │       ├── interfaces.ts         ← Сегреговані інтерфейси
+│   │   │       ├── SmartLight
+│   │   │       │   ├── SmartLight.ts
+│   │   │       │   └── index.ts
+│   │   │       ├── SmartThermostat
+│   │   │       │   ├── SmartThermostat.ts
+│   │   │       │   └── index.ts
+│   │   │       ├── SmartCamera
+│   │   │       │   ├── SmartCamera.ts
+│   │   │       │   └── index.ts
+│   │   │       └── SmartLock
+│   │   │           ├── SmartLock.ts
+│   │   │           └── index.ts
 │   ├── .editorconfig
 │   ├── .gitignore
 │   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 18:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Open Close Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── OCP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 19:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Liskov Substitution Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── LSP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 20:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Interface Segregation Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── ISP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 21:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Dependency Inversion Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── DIP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 22:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер Mosquitto, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <mqtt>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 23:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер EMQX, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+│   ├── tsconfig.json
+│   └── README.md
 ```
 
-## Test 24:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокера HiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## ❌ Антипатерн
 
+Один інтерфейс `ISmartDevice` містить **усі можливі методи** для всіх пристроїв:
+
+```typescript
+interface ISmartDevice {
+  turnOn(): void;
+  setBrightness(level: number): void;   // Тільки для лампочки
+  setTemperature(celsius: number): void; // Тільки для термостата
+  startRecording(): void;                // Тільки для камери
+  lock(): void;                          // Тільки для замка
+  // ...
+}
 ```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
 
+**Наслідки:**
+- `SmartLight` змушена реалізовувати `setTemperature()`, `lock()`, `startRecording()`
+- `SmartThermostat` змушений реалізовувати `setBrightness()`, `startRecording()`
+- Скрізь — `throw new Error("не підтримується")` — це запах поганого коду
+
+---
+
+## ✅ Рефакторинг
+
+Розбиваємо на **маленькі спеціалізовані інтерфейси**:
+
+| Інтерфейс       | Методи                                        | Хто реалізує              |
+|-----------------|-----------------------------------------------|---------------------------|
+| `ISwitchable`   | `turnOn`, `turnOff`, `getStatus`              | Всі пристрої              |
+| `IDimmable`     | `setBrightness`, `getBrightness`              | SmartLight                |
+| `IColorable`    | `setColor`, `getColor`                        | SmartLight                |
+| `IThermostatic` | `setTemperature`, `getTemperature`            | SmartThermostat           |
+| `IRecordable`   | `startRecording`, `stopRecording`, `getRecordingStatus` | SmartCamera   |
+| `ILockable`     | `lock`, `unlock`, `isLocked`                  | SmartLock                 |
+
+Кожен клас реалізує **тільки свої інтерфейси**:
+
+```typescript
+class SmartLight     implements ISwitchable, IDimmable, IColorable   { }
+class SmartThermostat implements ISwitchable, IThermostatic           { }
+class SmartCamera    implements ISwitchable, IRecordable              { }
+class SmartLock      implements ISwitchable, ILockable                { }
+```
+
+---
+
+## Запуск
+
+```bash
+npm install
+
+# Антипатерн
+npm run antipattern
+
+# Рефакторинг — окремо
+npm run refactored:light
+npm run refactored:thermostat
+npm run refactored:camera
+npm run refactored:lock
+
+# Рефакторинг — всі разом
+npm run refactored:all
+
+# Все разом (антипатерн + рефакторинг)
+npm run all
 ```

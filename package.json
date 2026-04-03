@@ -1,0 +1,18 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "SOLID: Interface Segregation Principle (Smart Home)",
+  "scripts": {
+    "antipattern": "npx ts-node src/ISP/antipattern/SmartDevice/index.ts",
+    "refactored:light": "npx ts-node src/ISP/refactored/SmartLight/index.ts",
+    "refactored:thermostat": "npx ts-node src/ISP/refactored/SmartThermostat/index.ts",
+    "refactored:camera": "npx ts-node src/ISP/refactored/SmartCamera/index.ts",
+    "refactored:lock": "npx ts-node src/ISP/refactored/SmartLock/index.ts",
+    "refactored:all": "npm run refactored:light && npm run refactored:thermostat && npm run refactored:camera && npm run refactored:lock",
+    "all": "npm run antipattern && npm run refactored:all"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
