@@ -1,0 +1,21 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "> Final exam for checking student knowledge and practical skills",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx tsc && node dist/src/structural/adapter/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuriyvus-dot/exam.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/yuriyvus-dot/exam/issues"
+  },
+  "homepage": "https://github.com/yuriyvus-dot/exam#readme"
+}
