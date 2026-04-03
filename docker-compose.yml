@@ -1,0 +1,35 @@
+version: '3.8'
+services:
+  rabbitmq:
+    image: rabbitmq:3.11-management
+    container_name: exam-rabbitmq
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+      - '15674:15674'
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    command: >
+      bash -lc "rabbitmq-plugins enable --offline rabbitmq_management rabbitmq_web_stomp rabbitmq_web_stomp_examples && rabbitmq-server"
+  activemq:
+    image: rmohr/activemq:latest
+    container_name: exam-activemq
+    ports:
+      - '61616:61616'
+      - '8161:8161'
+      - '61614:61614'
+    environment:
+      ACTIVEMQ_ADMIN_LOGIN: admin
+      ACTIVEMQ_ADMIN_PASSWORD: admin
+  webserver:
+    image: nginx:alpine
+    container_name: exam-webserver
+    ports:
+      - '8080:80'
+    volumes:
+      - ./src/web1:/usr/share/nginx/html/web1:ro
+      - ./src/web2:/usr/share/nginx/html/web2:ro
+    depends_on:
+      - rabbitmq
+      - activemq
