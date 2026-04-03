@@ -1,0 +1,15 @@
+{
+  "name": "solid-dip-exam",
+  "version": "1.0.0",
+  "description": "SOLID — Dependency Inversion Principle: antipattern vs best practice (TypeScript)",
+  "scripts": {
+    "antipattern": "ts-node src/DIP/antipattern.ts",
+    "refactored": "ts-node src/DIP/refactored.ts",
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2",
+    "@types/node": "^20.12.7"
+  }
+}

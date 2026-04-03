@@ -1,485 +1,233 @@
-# Final Exam
+# SOLID — Принцип інверсії залежностей (DIP)
 
-> Final exam for checking student knowledge and practical skills
+> **Завдання:** Продемонструвати розуміння та застосування принципу інверсії залежностей — показати антипатерн і правильну реалізацію для створення гнучкої, масштабованої та чистої архітектури на TypeScript.
 
-## Test 1:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  Kafka, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## Що таке DIP?
 
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+DIP — це остання літера в абревіатурі SOLID. Він складається з двох правил:
+
+> **A.** Модулі верхнього рівня не повинні залежати від модулів нижнього рівня.
+> Обидва повинні залежати від **абстракцій** (інтерфейсів).
+>
+> **B.** Абстракції не повинні залежати від деталей.
+> Деталі (конкретні класи) повинні залежати від **абстракцій**.
+
+Простіше кажучи — бізнес-логіка не повинна сама створювати собі базу даних, поштовий сервіс чи логер через `new`. Вона має знати лише *що* їй потрібно (інтерфейс), але не *як* це реалізовано всередині.
+
+---
+
+## Структура проєкту
 
 ```
-## Test 2:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  RabbitMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+exam/
+├── src/
+│   └── DIP/
+│       ├── antipattern/
+│       │   └── index.ts       ❌ порушення DIP — жорстке зв'язування
+│       └── refactored/
+│           └── index.ts       ✅ правильна реалізація — абстракції + DI
+├── .editorconfig
+├── .gitignore
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-## Test 3:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  ActiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## ❌ Антипатерн — у чому проблема?
 
+**Файл:** `src/DIP/antipattern/index.ts`
+
+```typescript
+class OrderService {
+  // ❌ клас сам створює свої залежності через new
+  private database = new MySQLDatabase();
+  private notifier = new EmailNotifier();
+  private logger   = new ConsoleLogger();
+  ...
+}
 ```
 
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+Виглядає просто і зрозуміло, але насправді це пастка. `OrderService` намертво прив'язаний до конкретних реалізацій. Хочеш замінити MySQL на PostgreSQL — лізеш у середину класу. Хочеш написати юніт-тест — реальна база даних і реальний email нікуди не дінуться.
+
+| Проблема | Наслідок |
+|---|---|
+| `OrderService` сам створює залежності | Неможливо замінити без зміни класу |
+| Захардкоджена `MySQLDatabase` | Перехід на PostgreSQL ламає `OrderService` |
+| Захардкоджений `EmailNotifier` | Додати SMS — треба лізти в бізнес-логіку |
+| Жодних інтерфейсів | Неможливо підмінити моком для тестів |
+| Порушує і OCP теж | Кожна нова вимога = переписування коду |
+
+### Граф залежностей (антипатерн)
 
 ```
-
-## Test 4:
-
-> Реалізовати породжуючий патерн factory, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+OrderService  ──▶  MySQLDatabase      (конкретний клас)
+              ──▶  EmailNotifier      (конкретний клас)
+              ──▶  ConsoleLogger      (конкретний клас)
 ```
 
-## Test 5:
+Модуль верхнього рівня напряму залежить від деталей реалізації. Крихко, нетестовано, негнучко.
 
-> Реалізовати породжуючий патерн factory-method, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+---
 
-### Directory Structure
+## ✅ Правильна реалізація
 
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory-method
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+**Файл:** `src/DIP/refactored/index.ts`
 
-```
-## Test 6:
+### Крок 1 — Оголошуємо інтерфейси (абстракції)
 
-> Реалізовати породжуючий патерн builder, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+```typescript
+interface IOrderRepository {
+  save(order: Order): Promise<void>;
+  findById(orderId: string): Promise<Order | null>;
+}
 
-### Directory Structure
+interface INotificationService {
+  notify(recipient: string, message: string): Promise<void>;
+}
 
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── builder
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 7:
-
-> Реалізовати породжуючий патерн singleton, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── singleton
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 8:
-
-> Реалізовати структурний патерн adapter, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── adapter
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 9:
-
-> Реалізовати структурний патерн facade, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── facade
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 10:
-
-> Реалізовати структурний патерн decorator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── decorator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 11:
-
-> Реалізовати поведінковий патерн strategy, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── strategy
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+interface ILogger {
+  info(message: string): void;
+  error(message: string, err?: unknown): void;
+}
 ```
 
-## Test 12:
+### Крок 2 — Конкретні класи реалізують інтерфейси
 
-> Реалізовати поведінковий патерн observer, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+```typescript
+class MySQLOrderRepository      implements IOrderRepository { ... }
+class PostgreSQLOrderRepository implements IOrderRepository { ... }
+class InMemoryOrderRepository   implements IOrderRepository { ... }
 
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── observer
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+class EmailNotificationService  implements INotificationService { ... }
+class SMSNotificationService    implements INotificationService { ... }
+class SlackNotificationService  implements INotificationService { ... }
 ```
 
-## Test 13:
+### Крок 3 — `OrderService` залежить ТІЛЬКИ від інтерфейсів
 
-> Реалізовати поведінковий патерн Iterator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Iterator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 14:
-
-> Реалізовати поведінковий патерн Command, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Command
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 15:
-
-> Реалізовати поведінковий патерн Mediator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Mediator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 16:
-
-> Реалізовати поведінковий патерн State, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── State
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+```typescript
+class OrderService {
+  constructor(
+    private readonly repository: IOrderRepository,     // ✅ абстракція
+    private readonly notifier:   INotificationService, // ✅ абстракція
+    private readonly logger:     ILogger,              // ✅ абстракція
+  ) {}
+  ...
+}
 ```
 
-## Test 17:
+Тепер `OrderService` взагалі не знає, яка там база чи який нотифікатор. Він просто викликає методи інтерфейсу — і більше нічого.
 
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Single Responsibility Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+### Крок 4 — DI Container збирає все в одному місці
 
-### Directory Structure
+```typescript
+class DIContainer {
+  static buildProductionService(): OrderService {
+    return new OrderService(
+      new MySQLOrderRepository(),
+      new EmailNotificationService(),
+      new PrefixedConsoleLogger(),
+    );
+  }
 
-```
-├── exam
-│   ├── src
-│   │   ├── SRP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+  static buildAlternativeService(): OrderService {
+    return new OrderService(
+      new PostgreSQLOrderRepository(), // ← замінили БД, OrderService не чіпали
+      new SMSNotificationService(),    // ← замінили нотифікатор, OrderService не чіпали
+      new PrefixedConsoleLogger(),
+    );
+  }
 
-```
-## Test 18:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Open Close Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── OCP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 19:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Liskov Substitution Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── LSP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 20:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Interface Segregation Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── ISP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 21:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Dependency Inversion Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── DIP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 22:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер Mosquitto, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <mqtt>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 23:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер EMQX, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+  static buildTestService() {
+    const repo = new InMemoryOrderRepository(); // ← жодної реальної БД
+    return {
+      service: new OrderService(repo, new SlackNotificationService(), new SilentLogger()),
+      repo,
+    };
+  }
+}
 ```
 
-## Test 24:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокера HiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+### Граф залежностей (після рефакторингу)
 
 ```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+                   «interface»            «interface»          «interface»
+OrderService ──▶  IOrderRepository   INotificationService      ILogger
+                       ▲                     ▲                    ▲
+              ┌────────┴────────┐    ┌───────┴──────┐       ┌────┴──────┐
+           MySQL  PostgreSQL  InMem  Email  SMS  Slack   Console  Silent
+```
+
+І `OrderService`, і всі конкретні класи залежать від абстракцій. Гнучко, тестовано, масштабовано.
+
+---
+
+## Порівняння підходів
+
+| Критерій | ❌ Антипатерн | ✅ Правильна реалізація |
+|---|---|---|
+| Напрямок залежностей | Верхній → Нижній (конкретний) | Обидва → Абстракція (інтерфейс) |
+| Заміна БД | Треба змінювати `OrderService` | Один рядок у `DIContainer` |
+| Заміна нотифікатора | Треба змінювати `OrderService` | Один рядок у `DIContainer` |
+| Юніт-тести | Неможливі без реальної БД і пошти | Легко через `InMemoryOrderRepository` |
+| Додавання нової реалізації | Ризик зламати щось існуюче | Нульовий вплив на поточний код |
+| Дотримується OCP | ❌ Ні | ✅ Так |
+| Дотримується SRP | ❌ Частково | ✅ Так |
+
+---
+
+## Запуск
+
+```bash
+# Встановити залежності
+npm install
+
+# Запустити антипатерн
+npm run antipattern
+
+# Запустити правильну реалізацію (3 сценарії)
+npm run refactored
+```
+
+### Очікуваний вивід — рефакторинг
 
 ```
+────────────────────────────────────────────────────────────
+  🏭  SCENARIO A — Production (MySQL + Email)
+────────────────────────────────────────────────────────────
+  [MySQLOrderRepository]     💾 Saved order "ORD-001" to MySQL
+  [EmailNotificationService] 📧 → alice@example.com: "Your order..."
+
+────────────────────────────────────────────────────────────
+  🔄  SCENARIO B — Alternative (PostgreSQL + SMS)
+────────────────────────────────────────────────────────────
+  ↳  Zero changes to OrderService — only wiring changed in DIContainer
+  [PostgreSQLOrderRepository] 💾 Saved order "ORD-002" to PostgreSQL
+  [SMSNotificationService]    📱 → +380441234567: "Your order..."
+
+────────────────────────────────────────────────────────────
+  🧪  SCENARIO C — Unit Test (InMemory + SilentLogger)
+────────────────────────────────────────────────────────────
+  ↳  No real DB, no real notifications — pure isolated test
+  [Test]  Order saved to memory: ✅ YES
+  [Test]  Product matches:        ✅ PASS
+  [Test]  Qty matches:            ✅ PASS
+```
+
+---
+
+## Основні висновки
+
+1. **Залежати від інтерфейсів, а не від класів** — головне правило DIP.
+2. **Constructor Injection** — найчистіший спосіб передати залежності ззовні.
+3. **DI Container** — єдине місце де відбувається "зшивання". Змінив там — змінив скрізь.
+4. **Якщо не можеш підмінити моком — DIP порушено.** Тестованість це сигнал про якість архітектури.
+5. **DIP автоматично виконує OCP** — нові реалізації додаються без жодних змін в існуючому коді.
+
+---
+
+*TypeScript · SOLID · Design Patterns · Clean Architecture*
