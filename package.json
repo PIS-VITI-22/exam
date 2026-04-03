@@ -1,0 +1,29 @@
+{
+  "name": "lebid-ed-223-",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "> Final exam for checking student knowledge and practical skills",
+  "main": "index.js",
+  "directories": {
+    "example": "examples"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/314ZDemc2/Lebid-Ed-223-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/314ZDemc2/Lebid-Ed-223-/issues"
+  },
+  "homepage": "https://github.com/314ZDemc2/Lebid-Ed-223-#readme",
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2"
+  }
+}
