@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web1 Chat</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; }
+    h1 { color: #1d4ed8; }
+    #messages { border: 1px solid #ccc; padding: 10px; min-height: 300px; margin-bottom: 20px; }
+    .msg { padding: 8px; border-bottom: 1px solid #eee; }
+    input { padding: 10px; width: 70%; }
+    button { padding: 10px 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Web1</h1>
+  <div id="messages"></div>
+
+  <input id="text" type="text" placeholder="Введи повідомлення..." />
+  <button onclick="sendMessage()">Надіслати</button>
+
+  <script>
+    const API_URL = "http://localhost:3001";
+    const WS_URL = "ws://localhost:3001";
+    const senderName = "web1";
+    const messagesDiv = document.getElementById("messages");
+
+    function addMessage(msg) {
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.innerHTML = `<b>${msg.sender}</b>: ${msg.text} <small>(${msg.time})</small>`;
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function loadHistory() {
+      const res = await fetch(`${API_URL}/messages`);
+      const data = await res.json();
+      messagesDiv.innerHTML = "";
+      data.forEach(addMessage);
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("text");
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      await fetch(`${API_URL}/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender: senderName,
+          text
+        })
+      });
+
+      input.value = "";
+    }
+
+    const ws = new WebSocket(WS_URL);
+
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      addMessage(msg);
+    };
+
+    loadHistory();
+  </script>
+</body>
+</html>
