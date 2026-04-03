@@ -1,11 +1,58 @@
-# Final Exam
+# RabbitMQ Event-Driven Architecture Demo
 
-> Final exam for checking student knowledge and practical skills
+This project demonstrates Event-Driven Architecture using RabbitMQ as a message broker. It includes two web services (Web1 and Web2) that exchange real-time messages via STOMP over WebSocket, and supports cross-protocol interaction with Postman using MQTT.
 
-## Test 1:
+## Structure
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  Kafka, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+```
+exam/
+├── src/
+│   ├── web1/
+│   │   └── index.html
+│   ├── web2/
+│   │   └── index.html
+├── rabbitmq.conf
+├── docker-compose.yml
+├── package.json
+├── server.js
+├── .editorconfig
+├── .gitignore
+└── README.md
+```
+
+## Setup
+
+1. Start RabbitMQ:
+   ```
+   docker-compose up -d
+   ```
+
+2. Install dependencies:
+   ```
+   npm install
+   ```
+
+3. Start the web server:
+   ```
+   npm start
+   ```
+
+4. Open browsers to:
+   - http://localhost:3000/web1/
+   - http://localhost:3000/web2/
+
+## Usage
+
+- Web1 and Web2 connect via STOMP to the `/exchange/amq.topic/chat` topic.
+- Send messages from either web client; they will appear in real-time on both.
+- Use Postman to connect via MQTT (localhost:1883) and publish/subscribe to the `chat` topic for cross-protocol demonstration.
+
+## Cross-Protocol Interaction
+
+- Browsers: STOMP over WebSocket
+- Postman: MQTT
+
+This shows RabbitMQ's multi-protocol capabilities.
 
 ```
 ├── exam

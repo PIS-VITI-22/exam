@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web1 - ActiveMQ Chat</title>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+</head>
+<body>
+  <h1>Web1 Chat</h1>
+  <div id="messages"></div>
+  <input type="text" id="messageInput" placeholder="Type a message">
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    const client = new StompJs.Client({
+      brokerURL: 'ws://localhost:61613',
+      connectHeaders: {
+        login: 'admin',
+        passcode: 'admin',
+      },
+      debug: function (str) {
+        console.log(str);
+      },
+      reconnectDelay: 5000,
+      heartbeatIncoming: 4000,
+      heartbeatOutgoing: 4000,
+    });
+
+    client.onConnect = function (frame) {
+      console.log('Connected: ' + frame);
+      client.subscribe('/exchange/amq.topic/chat', function (message) {
+        showMessage(JSON.parse(message.body));
+      });
+    };
+
+    client.onStompError = function (frame) {
+      console.log('Broker reported error: ' + frame.headers['message']);
+      console.log('Additional details: ' + frame.body);
+    };
+
+    client.activate();
+
+    function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const message = {
+        sender: 'Web1',
+        text: input.value,
+        timestamp: new Date().toISOString(),
+      };
+      client.publish({
+        destination: '/exchange/amq.topic/chat',
+        body: JSON.stringify(message),
+      });
+      input.value = '';
+    }
+
+    function showMessage(message) {
+      const messagesDiv = document.getElementById('messages');
+      const p = document.createElement('p');
+      p.textContent = `${message.sender}: ${message.text} (${new Date(message.timestamp).toLocaleTimeString()})`;
+      messagesDiv.appendChild(p);
+    }
+  </script>
+</body>
+</html>
