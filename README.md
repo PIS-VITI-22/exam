@@ -24,10 +24,8 @@ DIP — це остання літера в абревіатурі SOLID. Він
 exam/
 ├── src/
 │   └── DIP/
-│       ├── antipattern/
-│       │   └── index.ts       ❌ порушення DIP — жорстке зв'язування
-│       └── refactored/
-│           └── index.ts       ✅ правильна реалізація — абстракції + DI
+│       ├── antipattern.ts     ❌ порушення DIP — жорстке зв'язування
+│       └── refactored.ts      ✅ правильна реалізація — абстракції + DI
 ├── .editorconfig
 ├── .gitignore
 ├── package.json
@@ -39,7 +37,7 @@ exam/
 
 ## ❌ Антипатерн — у чому проблема?
 
-**Файл:** `src/DIP/antipattern/index.ts`
+**Файл:** `src/DIP/antipattern.ts`
 
 ```typescript
 class OrderService {
@@ -75,7 +73,7 @@ OrderService  ──▶  MySQLDatabase      (конкретний клас)
 
 ## ✅ Правильна реалізація
 
-**Файл:** `src/DIP/refactored/index.ts`
+**Файл:** `src/DIP/refactored.ts`
 
 ### Крок 1 — Оголошуємо інтерфейси (абстракції)
 
