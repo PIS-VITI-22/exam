@@ -1,5 +1,5 @@
 /**
- * ✅ РЕФАКТОРИНГ: Interface Segregation Principle (ISP)
+ *  РЕФАКТОРИНГ: Interface Segregation Principle (ISP)
  *
  * Замість одного "товстого" інтерфейсу — кілька маленьких,
  * кожен з яких описує конкретну відповідальність.

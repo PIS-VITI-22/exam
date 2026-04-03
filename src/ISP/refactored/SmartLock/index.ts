@@ -1,7 +1,7 @@
 import { SmartLock } from "./SmartLock";
 
 console.log("=".repeat(60));
-console.log("  ✅ РЕФАКТОРИНГ — SmartLock (ISP)");
+console.log("  РЕФАКТОРИНГ — SmartLock (ISP)");
 console.log("=".repeat(60));
 console.log();
 

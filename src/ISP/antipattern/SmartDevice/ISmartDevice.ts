@@ -1,5 +1,5 @@
 /**
- * ❌ АНТИПАТЕРН: Interface Segregation Principle (ISP)
+ *АНТИПАТЕРН: Interface Segregation Principle (ISP)
  *
  * Проблема: Один "товстий" інтерфейс ISmartDevice змушує всі пристрої
  * розумного будинку реалізовувати методи, які їм не потрібні.

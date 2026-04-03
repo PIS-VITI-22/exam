@@ -1,7 +1,7 @@
 import { SmartThermostat } from "./SmartThermostat";
 
 console.log("=".repeat(60));
-console.log("  ✅ РЕФАКТОРИНГ — SmartThermostat (ISP)");
+console.log("   РЕФАКТОРИНГ — SmartThermostat (ISP)");
 console.log("=".repeat(60));
 console.log();
 

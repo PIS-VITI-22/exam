@@ -1,7 +1,7 @@
 import { ISmartDevice } from "./ISmartDevice";
 
 /**
- * ❌ АНТИПАТЕРН: SmartLight
+ * АНТИПАТЕРН: SmartLight
  *
  * Лампочка змушена реалізовувати setTemperature(), startRecording(),
  * lock() та інші методи, які до освітлення не мають жодного відношення.
@@ -14,12 +14,12 @@ export class SmartLight implements ISmartDevice {
 
   turnOn(): void {
     this.isOn = true;
-    console.log("💡 [SmartLight] Лампочку увімкнено");
+    console.log(" [SmartLight] Лампочку увімкнено");
   }
 
   turnOff(): void {
     this.isOn = false;
-    console.log("💡 [SmartLight] Лампочку вимкнено");
+    console.log("[SmartLight] Лампочку вимкнено");
   }
 
   getStatus(): string {
@@ -28,46 +28,46 @@ export class SmartLight implements ISmartDevice {
 
   setBrightness(level: number): void {
     this.brightness = level;
-    console.log(`💡 [SmartLight] Яскравість встановлено: ${level}%`);
+    console.log(` [SmartLight] Яскравість встановлено: ${level}%`);
   }
 
   setColor(hex: string): void {
     this.color = hex;
-    console.log(`💡 [SmartLight] Колір встановлено: ${hex}`);
+    console.log(` [SmartLight] Колір встановлено: ${hex}`);
   }
 
-  // ❌ Лампочка НЕ ПОВИННА мати температуру — але інтерфейс змушує
+  //  Лампочка НЕ ПОВИННА мати температуру — але інтерфейс змушує
   setTemperature(_celsius: number): void {
-    throw new Error("❌ SmartLight: setTemperature() не підтримується!");
+    throw new Error(" SmartLight: setTemperature() не підтримується!");
   }
 
   getTemperature(): number {
-    throw new Error("❌ SmartLight: getTemperature() не підтримується!");
+    throw new Error(" SmartLight: getTemperature() не підтримується!");
   }
 
-  // ❌ Лампочка НЕ записує відео
+  //  Лампочка НЕ записує відео
   startRecording(): void {
-    throw new Error("❌ SmartLight: startRecording() не підтримується!");
+    throw new Error(" SmartLight: startRecording() не підтримується!");
   }
 
   stopRecording(): void {
-    throw new Error("❌ SmartLight: stopRecording() не підтримується!");
+    throw new Error("SmartLight: stopRecording() не підтримується!");
   }
 
   getRecordingStatus(): boolean {
-    throw new Error("❌ SmartLight: getRecordingStatus() не підтримується!");
+    throw new Error("SmartLight: getRecordingStatus() не підтримується!");
   }
 
-  // ❌ Лампочка НЕ є замком
+  //  Лампочка НЕ є замком
   lock(): void {
-    throw new Error("❌ SmartLight: lock() не підтримується!");
+    throw new Error(" SmartLight: lock() не підтримується!");
   }
 
   unlock(): void {
-    throw new Error("❌ SmartLight: unlock() не підтримується!");
+    throw new Error(" SmartLight: unlock() не підтримується!");
   }
 
   isLocked(): boolean {
-    throw new Error("❌ SmartLight: isLocked() не підтримується!");
+    throw new Error(" SmartLight: isLocked() не підтримується!");
   }
 }

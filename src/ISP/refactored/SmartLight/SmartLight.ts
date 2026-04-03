@@ -1,7 +1,7 @@
 import { ISwitchable, IDimmable, IColorable } from "../interfaces";
 
 /**
- * ✅ РЕФАКТОРИНГ: SmartLight
+ * РЕФАКТОРИНГ: SmartLight
  *
  * Лампочка реалізує лише те, що їй потрібно:
  * ISwitchable + IDimmable + IColorable
@@ -14,12 +14,12 @@ export class SmartLight implements ISwitchable, IDimmable, IColorable {
 
   turnOn(): void {
     this.isOn = true;
-    console.log("💡 [SmartLight] Лампочку увімкнено");
+    console.log(" [SmartLight] Лампочку увімкнено");
   }
 
   turnOff(): void {
     this.isOn = false;
-    console.log("💡 [SmartLight] Лампочку вимкнено");
+    console.log(" [SmartLight] Лампочку вимкнено");
   }
 
   getStatus(): string {
@@ -29,7 +29,7 @@ export class SmartLight implements ISwitchable, IDimmable, IColorable {
   setBrightness(level: number): void {
     if (level < 0 || level > 100) throw new RangeError("Яскравість: 0–100");
     this.brightness = level;
-    console.log(`💡 [SmartLight] Яскравість: ${level}%`);
+    console.log(` [SmartLight] Яскравість: ${level}%`);
   }
 
   getBrightness(): number {
@@ -38,7 +38,7 @@ export class SmartLight implements ISwitchable, IDimmable, IColorable {
 
   setColor(hex: string): void {
     this.color = hex;
-    console.log(`💡 [SmartLight] Колір: ${hex}`);
+    console.log(` [SmartLight] Колір: ${hex}`);
   }
 
   getColor(): string {

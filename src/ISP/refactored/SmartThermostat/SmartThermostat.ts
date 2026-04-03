@@ -1,7 +1,7 @@
 import { ISwitchable, IThermostatic } from "../interfaces";
 
 /**
- * ✅ РЕФАКТОРИНГ: SmartThermostat
+ * РЕФАКТОРИНГ: SmartThermostat
  *
  * Термостат реалізує: ISwitchable + IThermostatic
  * Нічого зайвого — ні яскравості, ні камери, ні замка.
@@ -12,12 +12,12 @@ export class SmartThermostat implements ISwitchable, IThermostatic {
 
   turnOn(): void {
     this.isOn = true;
-    console.log("🌡️  [SmartThermostat] Термостат увімкнено");
+    console.log("  [SmartThermostat] Термостат увімкнено");
   }
 
   turnOff(): void {
     this.isOn = false;
-    console.log("🌡️  [SmartThermostat] Термостат вимкнено");
+    console.log(" [SmartThermostat] Термостат вимкнено");
   }
 
   getStatus(): string {
@@ -27,7 +27,7 @@ export class SmartThermostat implements ISwitchable, IThermostatic {
   setTemperature(celsius: number): void {
     if (celsius < 5 || celsius > 35) throw new RangeError("Температура: 5–35°C");
     this.temperature = celsius;
-    console.log(`🌡️  [SmartThermostat] Температуру встановлено: ${celsius}°C`);
+    console.log(` [SmartThermostat] Температуру встановлено: ${celsius}°C`);
   }
 
   getTemperature(): number {

@@ -1,7 +1,7 @@
 import { SmartLight } from "./SmartLight";
 
 console.log("=".repeat(60));
-console.log("  ✅ РЕФАКТОРИНГ — SmartLight (ISP)");
+console.log("  РЕФАКТОРИНГ — SmartLight (ISP)");
 console.log("=".repeat(60));
 console.log();
 
