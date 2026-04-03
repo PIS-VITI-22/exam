@@ -1,0 +1,13 @@
+{
+  "name": "solid-ocp-exam",
+  "version": "1.0.0",
+  "description": "SOLID – Open/Closed Principle: antipattern vs best practice (TypeScript)",
+  "scripts": {
+    "antipattern": "ts-node src/OCP/antipattern/index.ts",
+    "refactored": "ts-node src/OCP/refactored/index.ts"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
