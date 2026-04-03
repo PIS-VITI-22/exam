@@ -1,0 +1,14 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "SOLID Principles — DIP demonstration in TypeScript",
+  "main": "index.js",
+  "scripts": {
+    "dip:anti": "ts-node src/DIP/antipattern/index.ts",
+    "dip:refactored": "ts-node src/DIP/refactored/index.ts"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
