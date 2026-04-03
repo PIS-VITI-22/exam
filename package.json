@@ -1,0 +1,15 @@
+{
+  "name": "solid-lsp-demo",
+  "version": "1.0.0",
+  "description": "Демонстрація принципу підстановки Лісков (LSP) — антипатерн та рефакторинг",
+  "scripts": {
+    "antipattern": "ts-node src/LSP/antipattern/index.ts",
+    "refactored": "ts-node src/LSP/refactored/index.ts",
+    "demo": "npm run antipattern && echo '' && npm run refactored"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
