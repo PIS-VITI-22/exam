@@ -1,0 +1,16 @@
+{
+  "name": "GOF",
+  "version": "1.0.0",
+  "description": "Реалізовати породжуючий патерн singleton, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.",
+  "main": "src/creational/singleton.ts",
+  "scripts": {
+    "start": "ts-node src/creational/singleton.ts",
+    "build": "tsc",
+    "start:prod": "node build/creational/singleton.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  }
+}
