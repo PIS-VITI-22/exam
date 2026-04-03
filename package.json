@@ -1,0 +1,16 @@
+{
+  "name": "exam-isp",
+  "version": "1.0.0",
+  "description": "Demonstration of Interface Segregation Principle",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "spr": "npm run build && node dist/ISP/antipattern/index.js && node dist/ISP/refactored/index.js",
+    "isp": "npm run build && node dist/ISP/refactored/index.js",
+    "aisp": "npm run build && node dist/ISP/antipattern/index.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+}
