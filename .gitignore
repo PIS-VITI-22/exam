@@ -1,0 +1,23 @@
+# Залежності
+node_modules/
+.pnpm-store/
+ node_modules/
+
+# Скомпілений код
+dist/
+out/
+build/
+
+# Логи
+*.log
+npm-debug.log*
+
+# Конфігурації IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Системні файли
+.DS_Store
+Thumbs.db

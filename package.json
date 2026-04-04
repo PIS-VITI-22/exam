@@ -1,0 +1,14 @@
+{
+  "name": "typescript-singleton",
+  "version": "1.0.0",
+  "description": "Singleton Pattern implementation",
+  "main": "dist/index.js",
+  "scripts": {
+    "test:singleton": "ts-node src/creational/singleton/test.ts"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3",
+    "@types/node": "^20.11.0"
+  }
+}
