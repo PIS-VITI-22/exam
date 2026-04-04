@@ -1,0 +1,13 @@
+{
+  "name": "exam-test24",
+  "version": "1.0.0",
+  "description": "Test 24: HiveMQ MQTT Broker Setup",
+  "scripts": {
+    "start": "docker-compose up",
+    "stop": "docker-compose down",
+    "serve": "npx http-server src -p 3001"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

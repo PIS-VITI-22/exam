@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web1 - MQTT Client</title>
+    <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        #messages { border: 1px solid #ccc; padding: 10px; height: 200px; overflow-y: auto; }
+        input { width: 300px; padding: 5px; }
+        button { padding: 5px 10px; }
+    </style>
+</head>
+<body>
+    <h1>Web1 MQTT Client</h1>
+    <div>
+        <input id="message" type="text" placeholder="Enter message">
+        <button onclick="sendMessage()">Send Message</button>
+    </div>
+    <h2>Received Messages:</h2>
+    <div id="messages"></div>
+
+    <script>
+        const client = mqtt.connect('wss://broker.hivemq.com:8000/mqtt');
+
+        client.on('connect', () => {
+            console.log('Connected to MQTT broker');
+            client.subscribe('exam/messages');
+            displayMessage('System: Connected to MQTT broker');
+        });
+
+        client.on('message', (topic, message) => {
+            displayMessage(`Received: ${message.toString()}`);
+        });
+
+        client.on('error', (error) => {
+            console.error('Connection error:', error);
+            displayMessage('System: Connection error');
+        });
+
+        function sendMessage() {
+            const messageInput = document.getElementById('message');
+            const msg = messageInput.value.trim();
+            if (msg) {
+                client.publish('exam/messages', msg);
+                displayMessage(`Sent: ${msg}`);
+                messageInput.value = '';
+            }
+        }
+
+        function displayMessage(message) {
+            const messagesDiv = document.getElementById('messages');
+            const p = document.createElement('p');
+            p.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+            messagesDiv.appendChild(p);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+    </script>
+</body>
+</html>

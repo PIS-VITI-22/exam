@@ -1,0 +1,9 @@
+services:
+  hivemq:
+    image: hivemq/hivemq-ce
+    ports:
+      - "1883:1883"
+      - "8080:8080"
+    volumes:
+      - ./hivemq.conf:/opt/hivemq/conf/config.xml
+    restart: unless-stopped
