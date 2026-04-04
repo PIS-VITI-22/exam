@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web2 — MQTT Subscriber (EMQX)</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 36px;
+      width: 520px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      background: #7c3aed;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+
+    h1 { font-size: 22px; font-weight: 700; color: #f1f5f9; }
+    p.sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 10px 14px;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      transition: background 0.3s;
+    }
+    .dot.connected { background: #22c55e; animation: pulse 2s infinite; }
+    .dot.subscribed { background: #a855f7; animation: pulse 2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    #status-text { font-size: 13px; color: #94a3b8; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+      margin-bottom: 16px;
+    }
+
+    input:focus { border-color: #7c3aed; }
+
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .btn-connect {
+      background: #1d4ed8;
+      color: white;
+    }
+    .btn-connect:hover { background: #2563eb; }
+
+    .btn-sub {
+      background: #6d28d9;
+      color: white;
+    }
+    .btn-sub:hover { background: #7c3aed; }
+    .btn-sub:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+
+    .btn-clear {
+      background: #374151;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 8px;
+      margin-bottom: 0;
+    }
+    .btn-clear:hover { background: #4b5563; }
+
+    .messages {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .msg-bubble {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-left: 3px solid #7c3aed;
+      border-radius: 8px;
+      padding: 10px 14px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: #475569;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .msg-from { color: #a855f7; font-weight: 600; }
+    .msg-text { font-size: 14px; color: #e2e8f0; }
+    .msg-raw  { font-size: 11px; color: #475569; margin-top: 4px; font-family: monospace; }
+
+    .empty {
+      text-align: center;
+      color: #334155;
+      padding: 40px 0;
+      font-size: 13px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #475569;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <span class="badge">WEB 2</span>
+    <div>
+      <h1>MQTT Subscriber</h1>
+      <p class="sub">EMQX Broker — WebSocket</p>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="dot" id="dot"></div>
+    <span id="status-text">Disconnected</span>
+  </div>
+
+  <label>Broker URL (WebSocket)</label>
+  <input id="broker" value="ws://localhost:8083/mqtt" />
+
+  <label>Client ID</label>
+  <input id="clientId" value="web2-subscriber" />
+
+  <button class="btn-connect" id="btn-connect" onclick="toggleConnect()">Connect</button>
+
+  <div class="row">
+    <div>
+      <label>Topic (wildcards: # and +)</label>
+      <input id="topic" value="exam/#" />
+    </div>
+    <div>
+      <label>QoS</label>
+      <select id="qos">
+        <option value="0">0 — At most once</option>
+        <option value="1" selected>1 — At least once</option>
+        <option value="2">2 — Exactly once</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-sub" id="btn-sub" onclick="subscribe()" disabled>Subscribe</button>
+  <button class="btn-clear" onclick="clearMessages()">Clear messages</button>
+
+  <div class="messages" id="messages">
+    <div class="empty" id="empty">No messages yet. Subscribe to a topic and wait...</div>
+  </div>
+
+  <div class="stats">
+    <span id="sub-info">Not subscribed</span>
+    <span id="msg-count">Received: 0</span>
+  </div>
+</div>
+
+<script>
+  let client = null;
+  let msgCount = 0;
+  let currentTopic = null;
+
+  function setConnected(connected) {
+    document.getElementById('dot').className = 'dot' + (connected ? ' connected' : '');
+    document.getElementById('status-text').textContent = connected ? 'Connected to EMQX' : 'Disconnected';
+    document.getElementById('btn-connect').textContent = connected ? 'Disconnect' : 'Connect';
+    document.getElementById('btn-sub').disabled = !connected;
+    if (!connected) {
+      document.getElementById('sub-info').textContent = 'Not subscribed';
+    }
+  }
+
+  function toggleConnect() {
+    if (client && client.connected) {
+      client.end();
+      setConnected(false);
+      return;
+    }
+
+    const broker   = document.getElementById('broker').value;
+    const clientId = document.getElementById('clientId').value;
+
+    client = mqtt.connect(broker, {
+      clientId,
+      clean: true,
+      reconnectPeriod: 0,
+    });
+
+    client.on('connect', () => {
+      setConnected(true);
+      addSystemMsg('Connected to EMQX broker!');
+    });
+
+    client.on('message', (topic, payload) => {
+      handleMessage(topic, payload.toString());
+    });
+
+    client.on('error', (err) => {
+      addSystemMsg(`Error: ${err.message}`);
+    });
+
+    client.on('close', () => {
+      setConnected(false);
+      addSystemMsg('Disconnected from broker.');
+    });
+  }
+
+  function subscribe() {
+    const topic = document.getElementById('topic').value;
+    const qos   = parseInt(document.getElementById('qos').value);
+
+    if (currentTopic) {
+      client.unsubscribe(currentTopic);
+    }
+
+    client.subscribe(topic, { qos }, (err) => {
+      if (err) {
+        addSystemMsg(`Subscribe error: ${err.message}`);
+      } else {
+        currentTopic = topic;
+        document.getElementById('dot').className = 'dot subscribed';
+        document.getElementById('status-text').textContent = `Subscribed — ${topic}`;
+        document.getElementById('sub-info').textContent = `Topic: ${topic} | QoS: ${qos}`;
+        addSystemMsg(`Subscribed to "${topic}" with QoS ${qos}`);
+      }
+    });
+  }
+
+  function handleMessage(topic, raw) {
+    msgCount++;
+    document.getElementById('msg-count').textContent = `Received: ${msgCount}`;
+    document.getElementById('empty').style.display = 'none';
+
+    let from = 'Unknown', text = raw;
+    try {
+      const parsed = JSON.parse(raw);
+      from = parsed.from || 'Unknown';
+      text = parsed.text || raw;
+    } catch (_) {}
+
+    const el = document.getElementById('messages');
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.innerHTML = `
+      <div class="msg-meta">
+        <span class="msg-from">${from}</span>
+        <span>${new Date().toLocaleTimeString()} · ${topic}</span>
+      </div>
+      <div class="msg-text">${text}</div>
+      <div class="msg-raw">RAW: ${raw}</div>
+    `;
+    el.appendChild(bubble);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function addSystemMsg(text) {
+    const el = document.getElementById('messages');
+    document.getElementById('empty').style.display = 'none';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.style.borderLeftColor = '#334155';
+    bubble.innerHTML = `<div class="msg-text" style="color:#64748b;font-size:12px;">⚙ ${text}</div>`;
+    el.appendChild(bubble);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function clearMessages() {
+    const el = document.getElementById('messages');
+    el.innerHTML = '<div class="empty" id="empty">No messages yet. Subscribe to a topic and wait...</div>';
+    msgCount = 0;
+    document.getElementById('msg-count').textContent = 'Received: 0';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "exam-test23-emqx",
+  "version": "1.0.0",
+  "description": "Test 23 — MQTT Event-Driven Architecture with EMQX broker",
+  "scripts": {
+    "start": "docker-compose up -d",
+    "stop": "docker-compose down",
+    "logs": "docker-compose logs -f emqx"
+  }
+}

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web1 — MQTT Publisher (EMQX)</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 36px;
+      width: 480px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      background: #3b82f6;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+
+    h1 { font-size: 22px; font-weight: 700; color: #f1f5f9; }
+    p.sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 10px 14px;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      transition: background 0.3s;
+    }
+    .dot.connected { background: #22c55e; animation: pulse 2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    #status-text { font-size: 13px; color: #94a3b8; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+      margin-bottom: 16px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #3b82f6;
+    }
+
+    textarea { height: 90px; resize: vertical; font-family: inherit; }
+
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-connect {
+      background: #1d4ed8;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .btn-connect:hover { background: #2563eb; }
+    .btn-connect:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+
+    .btn-publish {
+      background: #15803d;
+      color: white;
+    }
+    .btn-publish:hover { background: #16a34a; }
+    .btn-publish:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+
+    .log {
+      margin-top: 20px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px;
+      height: 140px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+
+    .log-entry { padding: 2px 0; border-bottom: 1px solid #1e293b; color: #94a3b8; }
+    .log-entry.ok  { color: #22c55e; }
+    .log-entry.err { color: #ef4444; }
+    .log-entry.pub { color: #3b82f6; }
+
+    .count {
+      font-size: 11px;
+      color: #475569;
+      text-align: right;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <span class="badge">WEB 1</span>
+    <div>
+      <h1>MQTT Publisher</h1>
+      <p class="sub">EMQX Broker — WebSocket</p>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="dot" id="dot"></div>
+    <span id="status-text">Disconnected</span>
+  </div>
+
+  <label>Broker URL (WebSocket)</label>
+  <input id="broker" value="ws://localhost:8083/mqtt" />
+
+  <label>Client ID</label>
+  <input id="clientId" value="web1-publisher" />
+
+  <button class="btn-connect" id="btn-connect" onclick="toggleConnect()">Connect</button>
+
+  <div class="row">
+    <div>
+      <label>Topic</label>
+      <input id="topic" value="exam/chat" />
+    </div>
+    <div>
+      <label>QoS</label>
+      <select id="qos">
+        <option value="0">0 — At most once</option>
+        <option value="1" selected>1 — At least once</option>
+        <option value="2">2 — Exactly once</option>
+      </select>
+    </div>
+  </div>
+
+  <label>Message</label>
+  <textarea id="message" placeholder="Type your message here...">Hello from Web1!</textarea>
+
+  <button class="btn-publish" id="btn-publish" onclick="publish()" disabled>Publish</button>
+
+  <div class="log" id="log"></div>
+  <div class="count" id="count">Published: 0</div>
+</div>
+
+<script>
+  let client = null;
+  let publishCount = 0;
+
+  function log(msg, type = '') {
+    const el = document.getElementById('log');
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${type}`;
+    entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    el.appendChild(entry);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function setConnected(connected) {
+    document.getElementById('dot').className = 'dot' + (connected ? ' connected' : '');
+    document.getElementById('status-text').textContent = connected ? 'Connected to EMQX' : 'Disconnected';
+    document.getElementById('btn-connect').textContent = connected ? 'Disconnect' : 'Connect';
+    document.getElementById('btn-publish').disabled = !connected;
+  }
+
+  function toggleConnect() {
+    if (client && client.connected) {
+      client.end();
+      return;
+    }
+
+    const broker   = document.getElementById('broker').value;
+    const clientId = document.getElementById('clientId').value;
+
+    log(`Connecting to ${broker}...`);
+
+    client = mqtt.connect(broker, {
+      clientId,
+      clean: true,
+      reconnectPeriod: 0,
+    });
+
+    client.on('connect', () => {
+      setConnected(true);
+      log('Connected to EMQX broker!', 'ok');
+    });
+
+    client.on('error', (err) => {
+      log(`Error: ${err.message}`, 'err');
+    });
+
+    client.on('close', () => {
+      setConnected(false);
+      log('Disconnected.', 'err');
+    });
+  }
+
+  function publish() {
+    const topic   = document.getElementById('topic').value;
+    const message = document.getElementById('message').value;
+    const qos     = parseInt(document.getElementById('qos').value);
+
+    if (!message.trim()) return;
+
+    const payload = JSON.stringify({
+      from: 'Web1',
+      text: message,
+      ts: new Date().toISOString(),
+    });
+
+    client.publish(topic, payload, { qos }, (err) => {
+      if (err) {
+        log(`Publish error: ${err.message}`, 'err');
+      } else {
+        publishCount++;
+        document.getElementById('count').textContent = `Published: ${publishCount}`;
+        log(`→ [${topic}] QoS:${qos} — ${message}`, 'pub');
+      }
+    });
+  }
+</script>
+</body>
+</html>
