@@ -1,0 +1,25 @@
+{
+  "name": "typescript-structural-patterns",
+  "version": "1.0.0",
+  "description": "Implementation of structural design patterns in TypeScript",
+  "main": "dist/exam/src/structural/decorator/index.js",
+  "type": "module",
+  "scripts": {
+  "start": "tsx src/structural/decorator/index.ts",
+  "build": "tsc",
+  "dev": "tsx watch src/structural/decorator/index.ts"
+},
+  "keywords": [
+    "typescript",
+    "design-patterns",
+    "decorator",
+    "structural-patterns"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.x.x",
+    "tsx": "^4.x.x",
+    "typescript": "^5.x.x"
+  }
+}
