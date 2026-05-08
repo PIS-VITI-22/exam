@@ -1,0 +1,25 @@
+{
+  "name": "factory-method-typescript-exam",
+  "version": "1.0.0",
+  "description": "Implementation of the Factory Method creational pattern in TypeScript.",
+  "main": "dist/examples/factory-method.example.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/examples/factory-method.example.js",
+    "dev": "tsx examples/factory-method.example.ts"
+  },
+  "keywords": [
+    "typescript",
+    "design-patterns",
+    "factory-method",
+    "creational-pattern"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "tsx": "^4.7.2",
+    "typescript": "^5.4.5"
+  }
+}
+
