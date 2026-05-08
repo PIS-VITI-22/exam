@@ -1,0 +1,12 @@
+{
+  "name": "exam-22-mqtt-event-driven",
+  "version": "1.0.0",
+  "description": "Event-Driven architecture demo with Mosquitto MQTT broker and two web clients",
+  "scripts": {
+    "start": "docker compose up -d",
+    "stop": "docker compose down",
+    "logs": "docker compose logs -f"
+  },
+  "author": "Student",
+  "license": "MIT"
+}

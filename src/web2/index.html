@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Web Client 2 - MQTT</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8fafc;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      color: #047857;
+    }
+
+    input, button {
+      padding: 10px;
+      margin-top: 10px;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    button {
+      background: #047857;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    button:hover {
+      background: #065f46;
+    }
+
+    .messages {
+      margin-top: 20px;
+      background: #ecfdf5;
+      padding: 15px;
+      border-radius: 8px;
+      min-height: 120px;
+    }
+
+    .status {
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Web Client 2</h1>
+
+    <p>Статус: <span id="status">Connecting...</span></p>
+
+    <input id="messageInput" type="text" placeholder="Введіть повідомлення..." />
+    <button onclick="sendMessage()">Надіслати повідомлення</button>
+
+    <div class="messages">
+      <h3>Отримані повідомлення:</h3>
+      <div id="messages"></div>
+    </div>
+  </div>
+
+  <script>
+    const topic = "exam/messages";
+
+    const client = mqtt.connect("ws://localhost:9001");
+
+    client.on("connect", () => {
+      document.getElementById("status").textContent = "Connected";
+      document.getElementById("status").className = "status";
+
+      client.subscribe(topic);
+      addMessage("System", "Web Client 2 підключено до MQTT broker");
+    });
+
+    client.on("message", (receivedTopic, message) => {
+      addMessage(receivedTopic, message.toString());
+    });
+
+    function sendMessage() {
+      const input = document.getElementById("messageInput");
+      const text = input.value.trim();
+
+      if (!text) {
+        alert("Введіть повідомлення");
+        return;
+      }
+
+      const payload = JSON.stringify({
+        sender: "Web Client 2",
+        message: text,
+        time: new Date().toLocaleTimeString()
+      });
+
+      client.publish(topic, payload);
+      input.value = "";
+    }
+
+    function addMessage(sender, message) {
+      const messages = document.getElementById("messages");
+      const div = document.createElement("div");
+
+      div.innerHTML = `<p><b>${sender}:</b> ${message}</p>`;
+      messages.appendChild(div);
+    }
+  </script>
+</body>
+</html>
