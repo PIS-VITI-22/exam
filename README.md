@@ -483,3 +483,79 @@
 └──
 
 ```
+```typescript
+/**
+ * ПАТЕРН: FACTORY METHOD (ФАБРИЧНИЙ МЕТОД)
+ * * Опис: Визначає інтерфейс для створення об'єкта, але дозволяє підкласам 
+ * вирішувати, який саме клас інстанціювати.
+ */
+
+// 1. Інтерфейс продукту (Transport)
+// Всі об'єкти, які створює фабрика, повинні мати цей інтерфейс.
+interface Transport {
+    deliver(): string;
+}
+
+// 2. Конкретні продукти
+// Реалізують інтерфейс Transport для специфічних випадків.
+class Truck implements Transport {
+    public deliver(): string {
+        return "Доставка вантажівкою по дорогах у контейнері.";
+    }
+}
+
+class Ship implements Transport {
+    public deliver(): string {
+        return "Доставка судном через море у великому контейнері.";
+    }
+}
+
+// 3. Базовий клас Творця (Creator)
+// Оголошує фабричний метод, який повертає об'єкт типу Transport.
+abstract class Logistics {
+    // Це і є "Фабричний метод"
+    public abstract createTransport(): Transport;
+
+    /**
+     * Основна функціональність, яка використовує створені об'єкти.
+     * Зауважте, що Logistics не знає, який саме транспорт буде створено.
+     */
+    public planDelivery(): string {
+        const transport = this.createTransport();
+        return `Логістична система: ${transport.deliver()}`;
+    }
+}
+
+// 4. Конкретні Творці (Subclasses)
+// Перевизначають фабричний метод, щоб змінити тип створюваного продукту.
+class RoadLogistics extends Logistics {
+    public createTransport(): Transport {
+        return new Truck();
+    }
+}
+
+class SeaLogistics extends Logistics {
+    public createTransport(): Transport {
+        return new Ship();
+    }
+}
+
+// 5. Клієнтський код (Приклад використання)
+function clientDemo(logistics: Logistics) {
+    console.log("Клієнт: Запускаю доставку через абстрактну логістику...");
+    console.log(logistics.planDelivery());
+}
+
+/**
+ * ТОЧКА ВХОДУ / ТЕСТУВАННЯ
+ */
+console.log("=== ТЕСТУВАННЯ ПАТЕРНУ FACTORY ===\n");
+
+console.log("Сценарій 1: Наземна доставка");
+clientDemo(new RoadLogistics());
+
+console.log("\n---------------------------\n");
+
+console.log("Сценарій 2: Морська доставка");
+clientDemo(new SeaLogistics());
+npx ts-node exam/src/creational/factory/factory.ts
