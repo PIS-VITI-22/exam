@@ -406,17 +406,45 @@
 ### Directory Structure
 
 ```
-├── exam
-│   ├── src
-│   │   ├── DIP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+// Абстракція
+interface MessageService {
+    sendMessage(message: string): void;
+}
+
+// Реалізація 1 (Низький рівень)
+class EmailProvider implements MessageService {
+    sendMessage(message: string): void {
+        console.log(`Sending email: ${message}`);
+    }
+}
+
+// Реалізація 2 (Низький рівень)
+class SMSProvider implements MessageService {
+    sendMessage(message: string): void {
+        console.log(`Sending SMS: ${message}`);
+    }
+}
+
+// Високорівневий модуль залежить тільки від інтерфейсу
+class NotificationService {
+    private service: MessageService;
+
+    // Впровадження залежності через конструктор (Dependency Injection)
+    constructor(service: MessageService) {
+        this.service = service;
+    }
+
+    send(message: string): void {
+        this.service.sendMessage(message);
+    }
+}
+
+// Використання
+const emailNotif = new NotificationService(new EmailProvider());
+emailNotif.send("Hello via DIP!");
+
+const smsNotif = new NotificationService(new SMSProvider());
+smsNotif.send("Hello via SMS!");
 
 ```
 ## Test 22:
