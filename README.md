@@ -346,17 +346,40 @@
 ### Directory Structure
 
 ```
-├── exam
-│   ├── src
-│   │   ├── OCP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+interface Shape {
+    getArea(): number;
+}
+
+class Rectangle implements Shape {
+    constructor(private width: number, private height: number) {}
+
+    public getArea(): number {
+        return this.width * this.height;
+    }
+}
+
+class Circle implements Shape {
+    constructor(private radius: number) {}
+
+    public getArea(): number {
+        return Math.PI * Math.pow(this.radius, 2);
+    }
+}
+
+// Нову фігуру можна додати, не змінюючи клас AreaCalculator
+class Triangle implements Shape {
+    constructor(private base: number, private height: number) {}
+
+    public getArea(): number {
+        return 0.5 * this.base * this.height;
+    }
+}
+
+class AreaCalculator {
+    public calculate(shapes: Shape[]): number {
+        return shapes.reduce((total, shape) => total + shape.getArea(), 0);
+    }
+}
 
 ```
 ## Test 19:
