@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web2 - Subscriber</title>
+</head>
+<body>
+  <h2>Web2 (Subscriber)</h2>
+
+  <ul id="messages"></ul>
+
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <script>
+    const client = mqtt.connect("ws://localhost:9001");
+
+    client.on("connect", () => {
+      console.log("Web2 connected");
+      client.subscribe("exam/topic");
+    });
+
+    client.on("message", (topic, message) => {
+      const li = document.createElement("li");
+      li.innerText = message.toString();
+
+      document.getElementById("messages").appendChild(li);
+    });
+  </script>
+</body>
+</html>

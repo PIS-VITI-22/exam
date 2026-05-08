@@ -1,485 +1,180 @@
-# Final Exam
+# Тест 22 — Event-Driven архітектура з MQTT (Mosquitto)
 
-> Final exam for checking student knowledge and practical skills
+## Опис проєкту
 
-## Test 1:
+У даному проєкті реалізовано Event-Driven архітектуру на основі MQTT-брокера Mosquitto.
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  Kafka, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+Система складається з:
 
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+* MQTT брокера (Mosquitto у Docker)
+* двох веб-клієнтів (Web1 і Web2)
+* обміну повідомленнями в реальному часі через WebSocket
+
+Web1 виконує роль Publisher (відправник повідомлень)
+Web2 виконує роль Subscriber (отримувач повідомлень)
+
+---
+
+## Структура проєкту
 
 ```
-## Test 2:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  RabbitMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+exam/
+│
+├── src/
+│   ├── web1/
+│   │   └── index.html
+│   │
+│   ├── web2/
+│       └── index.html
+│
+├── mosquitto.conf
+├── docker-compose.yml
+├── README.md
+├── .gitignore
+├── .editorconfig
+├── package.json
 ```
 
-## Test 3:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу  ActiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## Запуск MQTT брокера (Docker)
 
+### Запуск контейнера
+
+```bash
+docker-compose up 
 ```
 
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+### Перевірка статусу
 
+```bash
+docker ps
 ```
 
-## Test 4:
+Очікувано:
 
-> Реалізовати породжуючий патерн factory, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+* контейнер eclipse-mosquitto
+* порти 1883 і 9001 відкриті
 
-### Directory Structure
+### Зупинка контейнера
 
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+```bash
+docker-compose down
 ```
 
-## Test 5:
+---
 
-> Реалізовати породжуючий патерн factory-method, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+## Конфігурація Mosquitto
 
-### Directory Structure
+Файл mosquitto.conf:
 
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── factory-method
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+```conf
+listener 1883
+allow_anonymous true
 
-```
-## Test 6:
-
-> Реалізовати породжуючий патерн builder, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── builder
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 7:
-
-> Реалізовати породжуючий патерн singleton, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── creational
-│   │   │   ├── singleton
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 8:
-
-> Реалізовати структурний патерн adapter, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── adapter
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 9:
-
-> Реалізовати структурний патерн facade, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── facade
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 10:
-
-> Реалізовати структурний патерн decorator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── structural
-│   │   │   ├── decorator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 11:
-
-> Реалізовати поведінковий патерн strategy, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── strategy
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+listener 9001
+protocol websockets
 ```
 
-## Test 12:
+Пояснення:
 
-> Реалізовати поведінковий патерн observer, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+* 1883 — MQTT TCP порт
+* 9001 — WebSocket для браузерних клієнтів
+* allow_anonymous true — дозволяє підключення без авторизації
 
-### Directory Structure
+---
 
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── observer
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+## Web1 (Publisher)
 
-```
+Функціонал:
 
-## Test 13:
+* підключення до MQTT брокера
+* відправка повідомлень у topic exam/topic
 
-> Реалізовати поведінковий патерн Iterator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+Дії:
 
-### Directory Structure
+* вводить повідомлення
+* натискає Send
+* публікує повідомлення в MQTT
 
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Iterator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+---
 
-```
-## Test 14:
+## Web2 (Subscriber)
 
-> Реалізовати поведінковий патерн Command, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+Функціонал:
 
-### Directory Structure
+* підключення до MQTT брокера
+* підписка на topic exam/topic
+* отримання повідомлень у реальному часі
 
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Command
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+Дії:
 
-```
-## Test 15:
+* підписується на topic
+* отримує повідомлення від Web1
+* відображає їх на сторінці
 
-> Реалізовати поведінковий патерн Mediator, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+---
 
-### Directory Structure
+## Принцип роботи системи
 
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── Mediator
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+1. Web1 відправляє повідомлення в MQTT topic
+2. Mosquitto брокер отримує повідомлення
+3. брокер розповсюджує повідомлення підписникам
+4. Web2 отримує повідомлення в реальному часі
 
-```
-## Test 16:
+---
 
-> Реалізовати поведінковий патерн State, Використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+## Тестування системи
 
-### Directory Structure
+### Запуск брокера
 
-```
-├── exam
-│   ├── src
-│   │   ├── behavioral
-│   │   │   ├── State
-│   ├── examples
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+```bash
+docker-compose up -d
 ```
 
-## Test 17:
+### Відкриття Web2
 
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Single Responsibility Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
+Перевірити підключення до брокера
 
-### Directory Structure
+### Відкриття Web1
 
-```
-├── exam
-│   ├── src
-│   │   ├── SRP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+Ввести повідомлення та відправити
+
+### Результат
+
+Повідомлення з’являється у Web2
+
+---
+
+## Архітектура
 
 ```
-## Test 18:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Open Close Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── OCP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 19:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Liskov Substitution Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── LSP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 20:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Interface Segregation Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── ISP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 21:
-
-> Продемонструвати розуміння та застусування одного із SOLID принципів на приктиці, демонструючи антипатер та найкращі практики з метою створити гнучку, масштабовану та чисту архітектуру. А саме Dependency Inversion Principe, використовуючи мову програмування Typescript. Відповідно до структури наведеної нище.
-
-### Directory Structure
-
-```
-├── exam
-│   ├── src
-│   │   ├── DIP 
-│   │   │   ├── antipattern
-│   │   │   ├── refactored
-│   │   │   │
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 22:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер Mosquitto, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <mqtt>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
-```
-## Test 23:
-
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокер EMQX, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
-
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
-
+Web1 (Publisher)
+        ↓
+   MQTT Broker (Mosquitto)
+        ↓
+Web2 (Subscriber)
 ```
 
-## Test 24:
+---
 
-### Directory Structure
-> Продемонструвати розуміння Event-Driven архітектури. А саме налаштувати базової конфігурацію сервісу MQTT-брокера HiveMQ, розгорнувши два веб-сервіси на HTML/JS для обміну динамічними повідомленнями в реальному часі. Продемонстровано успішну крос-протокольну взаємодію між браузерними клієнтами та Postman. Відповідно до структури наведеної нище.
+## Висновок
 
-```
-├── exam
-│   ├── src
-│   │   ├── web1 
-│   │   │   ├── index.html
-│   │   ├── web2 
-│   │   │   ├── index.html  
-│   ├── <message>.conf  
-│   ├── docker-compose.yml
-│   ├── .editorconfig
-│   ├── .gitignore
-│   ├── package.json
-│   ├── README.md
-└──
+Проєкт демонструє роботу Event-Driven архітектури на основі MQTT.
 
+Основні властивості:
+
+* асинхронна комунікація
+* слабке зв’язування компонентів
+* передача даних у реальному часі
+* масштабованість системи
+
+---
+
+## Команди
+
+```bash
+docker-compose up -d
+docker ps
+docker-compose down
 ```

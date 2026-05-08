@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web1 - Publisher</title>
+</head>
+<body>
+  <h2>Web1 (Publisher)</h2>
+
+  <input id="msg" placeholder="Enter message">
+  <button onclick="sendMessage()">Send</button>
+
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <script>
+    const client = mqtt.connect("ws://localhost:9001");
+
+    client.on("connect", () => {
+      console.log("Web1 connected to MQTT");
+    });
+
+    function sendMessage() {
+      const msg = document.getElementById("msg").value;
+
+      client.publish("exam/topic", msg);
+      console.log("Sent:", msg);
+    }
+  </script>
+</body>
+</html>
