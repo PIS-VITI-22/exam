@@ -1,0 +1,16 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "GoF Iterator pattern in TypeScript",
+  "main": "dist/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "ts-node src/examples/iterator.example.ts",
+    "build": "tsc",
+    "run": "node dist/examples/iterator.example.js"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.0",
+    "typescript": "^5.9.3"
+  }
+}
