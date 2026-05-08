@@ -1,0 +1,17 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "GoF patterns in TypeScript",
+  "main": "dist/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "ts-node --compiler-options \"{\\\"module\\\":\\\"CommonJS\\\"}\" src/examples/command.example.ts",
+    "build": "tsc",
+    "run": "node dist/examples/command.example.js"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
