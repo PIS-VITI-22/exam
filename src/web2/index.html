@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQTT Subscriber — Web2</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+  <h1>📥 Subscriber — Web2</h1>
+  <p id="status-text">Статус: <b>Не підключено</b></p>
+  <hr />
+
+  <h3>З'єднання</h3>
+  <label>Broker URL: <input id="broker-url" value="ws://localhost:8083/mqtt" size="35" /></label><br /><br />
+  <label>Client ID: <input id="client-id" placeholder="sub_xxxxxxxx (генерується)" size="25" /></label><br /><br />
+  <button id="btn-connect" onclick="connect()">Підключити</button>
+  <button id="btn-disconnect" onclick="disconnect()" disabled>Відключити</button>
+
+  <hr />
+
+  <h3>Підписка</h3>
+  <label>Топік: <input id="topic" value="exam/messages" size="25" /></label>
+  <label>QoS: <input id="qos" type="number" min="0" max="2" value="0" size="3" /></label><br /><br />
+  <button id="btn-sub" onclick="subscribe()" disabled>Підписатись</button>
+  <button id="btn-unsub" onclick="unsubscribe()" disabled>Відписатись</button>
+  <p>Активні підписки: <span id="subscriptions"><i>немає</i></span></p>
+
+  <hr />
+
+  <h3>Отримані повідомлення (<span id="msg-count">0</span>)
+    &nbsp;<button onclick="clearLog()">Очистити</button>
+  </h3>
+  <div id="log" style="font-family:monospace; font-size:0.9rem;"></div>
+
+  <script>
+    let client = null;
+    const subscriptions = new Set();
+    let msgCount = 0;
+
+    function ts() {
+      return new Date().toLocaleTimeString('uk-UA');
+    }
+
+    function addEntry(text) {
+      const div = document.getElementById('log');
+      const p = document.createElement('p');
+      p.style.margin = '2px 0';
+      p.textContent = `[${ts()}] ${text}`;
+      div.prepend(p);
+    }
+
+    function addMessage(topic, payload) {
+      msgCount++;
+      document.getElementById('msg-count').textContent = msgCount;
+      const div = document.getElementById('log');
+      const p = document.createElement('p');
+      p.style.margin = '4px 0';
+      p.innerHTML = `[${ts()}] <b>${topic}</b> → ${payload}`;
+      div.prepend(p);
+    }
+
+    function clearLog() {
+      document.getElementById('log').innerHTML = '';
+      msgCount = 0;
+      document.getElementById('msg-count').textContent = '0';
+    }
+
+    function renderSubscriptions() {
+      const el = document.getElementById('subscriptions');
+      el.innerHTML = subscriptions.size ? [...subscriptions].join(', ') : '<i>немає</i>';
+    }
+
+    function setStatus(connected, text) {
+      document.getElementById('status-text').innerHTML = `Статус: <b>${text}</b>`;
+      document.getElementById('btn-connect').disabled = connected;
+      document.getElementById('btn-disconnect').disabled = !connected;
+      document.getElementById('btn-sub').disabled = !connected;
+      document.getElementById('btn-unsub').disabled = !connected;
+    }
+
+    function connect() {
+      const url = document.getElementById('broker-url').value.trim();
+      let clientId = document.getElementById('client-id').value.trim();
+      if (!clientId) {
+        clientId = 'sub_' + Math.random().toString(16).slice(2, 10);
+        document.getElementById('client-id').value = clientId;
+      }
+
+      addEntry(`Підключення до ${url} як ${clientId}…`);
+      client = mqtt.connect(url, { clientId, clean: true, connectTimeout: 4000, reconnectPeriod: 0 });
+
+      client.on('connect', () => {
+        setStatus(true, `Підключено: ${clientId}`);
+        addEntry(`✅ Підключено`);
+        subscriptions.forEach(t => client.subscribe(t));
+      });
+
+      client.on('message', (topic, message) => {
+        addMessage(topic, message.toString());
+      });
+
+      client.on('error', (err) => {
+        setStatus(false, 'Помилка підключення');
+        addEntry(`❌ Помилка: ${err.message}`);
+        client.end();
+      });
+
+      client.on('close', () => {
+        if (document.getElementById('btn-disconnect').disabled === false) {
+          setStatus(false, 'З\'єднання закрито');
+          addEntry('🔌 З\'єднання закрито');
+        }
+      });
+    }
+
+    function disconnect() {
+      if (client) {
+        client.end(true);
+        setStatus(false, 'Відключено');
+        addEntry('🔌 Відключено вручну');
+      }
+    }
+
+    function subscribe() {
+      const topic = document.getElementById('topic').value.trim();
+      const qos = parseInt(document.getElementById('qos').value, 10);
+      if (!topic) return;
+      client.subscribe(topic, { qos }, (err) => {
+        if (err) {
+          addEntry(`❌ Помилка підписки: ${err.message}`);
+        } else {
+          subscriptions.add(topic);
+          renderSubscriptions();
+          addEntry(`🔔 Підписано на: ${topic} (QoS${qos})`);
+        }
+      });
+    }
+
+    function unsubscribe() {
+      const topic = document.getElementById('topic').value.trim();
+      if (!topic) return;
+      client.unsubscribe(topic);
+      subscriptions.delete(topic);
+      renderSubscriptions();
+      addEntry(`🔕 Відписано від: ${topic}`);
+    }
+  </script>
+</body>
+</html>

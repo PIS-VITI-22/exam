@@ -1,0 +1,61 @@
+version: '3.8'
+
+networks:
+  mqtt-net:
+    driver: bridge
+
+services:
+  emqx:
+    image: emqx/emqx:5.8.0
+    container_name: emqx-broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"    # MQTT TCP (Postman / native clients)
+      - "8083:8083"    # MQTT WebSocket (browser clients)
+      - "18083:18083"  # EMQX Dashboard  (admin:public)
+    volumes:
+      - ./emqx.conf:/opt/emqx/etc/emqx.conf:ro
+      - emqx-data:/opt/emqx/data
+      - emqx-log:/opt/emqx/log
+    environment:
+      - EMQX_NODE_NAME=emqx@127.0.0.1
+    healthcheck:
+      test: ["CMD", "emqx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mqtt-net
+
+  web1:
+    image: nginx:alpine
+    container_name: mqtt-publisher
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./src/web1:/usr/share/nginx/html:ro
+    depends_on:
+      emqx:
+        condition: service_healthy
+    networks:
+      - mqtt-net
+
+  web2:
+    image: nginx:alpine
+    container_name: mqtt-subscriber
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    volumes:
+      - ./src/web2:/usr/share/nginx/html:ro
+    depends_on:
+      emqx:
+        condition: service_healthy
+    networks:
+      - mqtt-net
+
+volumes:
+  emqx-data:
+  emqx-log:
+

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQTT Publisher — Web1</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+  <h1>📤 Publisher — Web1</h1>
+  <p id="status-text">Статус: <b>Не підключено</b></p>
+  <hr />
+
+  <h3>З'єднання</h3>
+  <label>Broker URL: <input id="broker-url" value="ws://localhost:8083/mqtt" size="35" /></label><br /><br />
+  <label>Client ID: <input id="client-id" placeholder="pub_xxxxxxxx (генерується)" size="25" /></label><br /><br />
+  <button id="btn-connect" onclick="connect()">Підключити</button>
+  <button id="btn-disconnect" onclick="disconnect()" disabled>Відключити</button>
+
+  <hr />
+
+  <h3>Публікація</h3>
+  <label>Топік: <input id="topic" value="exam/messages" size="25" /></label><br /><br />
+  <label>QoS: <input id="qos" type="number" min="0" max="2" value="0" size="3" /></label><br /><br />
+  <label>Повідомлення:<br />
+    <textarea id="payload" rows="4" cols="40">Привіт від Web1!</textarea>
+  </label><br /><br />
+  <button id="btn-publish" onclick="publish()" disabled>Надіслати</button>
+
+  <hr />
+
+  <h3>Лог</h3>
+  <div id="log" style="font-family:monospace; font-size:0.9rem;"></div>
+
+  <script>
+    let client = null;
+
+    function ts() {
+      return new Date().toLocaleTimeString('uk-UA');
+    }
+
+    function log(msg) {
+      const div = document.getElementById('log');
+      const p = document.createElement('p');
+      p.style.margin = '2px 0';
+      p.textContent = `[${ts()}] ${msg}`;
+      div.prepend(p);
+    }
+
+    function setStatus(connected, text) {
+      document.getElementById('status-text').innerHTML = `Статус: <b>${text}</b>`;
+      document.getElementById('btn-connect').disabled = connected;
+      document.getElementById('btn-disconnect').disabled = !connected;
+      document.getElementById('btn-publish').disabled = !connected;
+    }
+
+    function connect() {
+      const url = document.getElementById('broker-url').value.trim();
+      let clientId = document.getElementById('client-id').value.trim();
+      if (!clientId) {
+        clientId = 'pub_' + Math.random().toString(16).slice(2, 10);
+        document.getElementById('client-id').value = clientId;
+      }
+
+      log(`Підключення до ${url} як ${clientId}…`);
+      client = mqtt.connect(url, { clientId, clean: true, connectTimeout: 4000, reconnectPeriod: 0 });
+
+      client.on('connect', () => {
+        setStatus(true, `Підключено: ${clientId}`);
+        log(`✅ Підключено до ${url}`);
+      });
+
+      client.on('error', (err) => {
+        setStatus(false, 'Помилка підключення');
+        log(`❌ Помилка: ${err.message}`);
+        client.end();
+      });
+
+      client.on('close', () => {
+        if (document.getElementById('btn-disconnect').disabled === false) {
+          setStatus(false, 'З\'єднання закрито');
+          log('🔌 З\'єднання закрито');
+        }
+      });
+    }
+
+    function disconnect() {
+      if (client) {
+        client.end(true);
+        setStatus(false, 'Відключено');
+        log('🔌 Відключено вручну');
+      }
+    }
+
+    function publish() {
+      const topic = document.getElementById('topic').value.trim();
+      const payload = document.getElementById('payload').value;
+      const qos = parseInt(document.getElementById('qos').value, 10);
+      if (!topic) { log('⚠️ Вкажіть топік'); return; }
+      client.publish(topic, payload, { qos }, (err) => {
+        if (err) {
+          log(`❌ Помилка публікації: ${err.message}`);
+        } else {
+          log(`📤 [${topic}] QoS${qos} → ${payload}`);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

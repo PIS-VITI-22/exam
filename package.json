@@ -1,0 +1,20 @@
+{
+  "name": "mqtt-event-driven-demo",
+  "version": "1.0.0",
+  "description": "Event-Driven demo: EMQX MQTT broker + two WebSocket browser clients",
+  "private": true,
+  "scripts": {
+    "start":      "docker compose up -d",
+    "stop":       "docker compose down",
+    "restart":    "docker compose down && docker compose up -d",
+    "logs":       "docker compose logs -f",
+    "logs:emqx":  "docker compose logs -f emqx",
+    "open":       "open http://localhost:8081 && open http://localhost:8082",
+    "dashboard":  "open http://localhost:18083",
+    "status":     "docker compose ps"
+  },
+  "keywords": ["mqtt", "emqx", "websocket", "event-driven", "iot"],
+  "author": "",
+  "license": "MIT"
+}
+
