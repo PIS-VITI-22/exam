@@ -1,0 +1,15 @@
+{
+  "name": "exam-solid-dip-typescript",
+  "version": "1.0.0",
+  "description": "Demonstration of Dependency Inversion Principle with antipattern and refactored solution in TypeScript",
+  "main": "dist/index.js",
+  "scripts": {
+    "start:bad": "ts-node src/DIP/antipattern/index.ts",
+    "start:good": "ts-node src/DIP/refactored/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "ts-node": "latest",
+    "typescript": "latest"
+  }
+}
