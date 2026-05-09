@@ -1,102 +1,82 @@
-# Test 22 — Event-Driven Architecture with MQTT
+# pz-MQTT
 
-## Мета роботи
+Виконання практичного завдання з протоколу MQTT
 
-Продемонструвати розуміння Event-Driven архітектури за допомогою MQTT-брокера Mosquitto та двох веб-клієнтів, які обмінюються повідомленнями в реальному часі.
+## Мета завдання
+Ознайомитися з протоколом MQTT, розгорнути MQTT-брокер та продемонструвати публікацію та підписку на повідомлення.
 
-## Використані технології
+## Структура проєкту
+pz-MQTT/
+├── broker/
+│   ├── docker-compose.yml
+│   └── mosquitto.conf
+├── screenshots/
+│   ├── docker-ps.png
+│   ├── mqtt-explorer-subscribe.png
+│   ├── mqtt-explorer-publish.png
+│   └── ...
+├── README.md
+└── .gitignore
+text## Використані технології
+- **MQTT-брокер**: Eclipse Mosquitto
+- **Контейнеризація**: Docker + Docker Compose
+- **Клієнт**: MQTT Explorer + mosquitto_pub / mosquitto_sub
 
-- Docker
-- Docker Compose
-- Eclipse Mosquitto MQTT Broker
-- HTML
-- JavaScript
-- MQTT.js
-- Nginx
-- Postman
+## Запуск MQTT-брокера
 
-## Запуск проєкту
+Перейдіть у папку `broker` та виконайте команди:
 
 ```bash
+# Запуск брокера
 docker compose up -d
-```
 
-Після запуску доступні сервіси:
+# Перевірка роботи контейнера
+docker ps
+Налаштування
+Файл broker/docker-compose.yml:
+YAMLservices:
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mqtt-broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    networks:
+      - mqtt_network
 
-- Web Client 1: http://localhost:8081
-- Web Client 2: http://localhost:8082
-- MQTT Broker TCP: localhost:1883
-- MQTT Broker WebSocket: ws://localhost:9001
+volumes:
+  mosquitto_data:
+  mosquitto_log:
 
-## Як працює система
+networks:
+  mqtt_network:
+    driver: bridge
+Файл broker/mosquitto.conf:
+conflistener 1883
+allow_anonymous true
 
-У системі використовується MQTT-брокер Mosquitto.
+log_dest file /mosquitto/log/mosquitto.log
+log_type all
+log_timestamp true
 
-Два веб-клієнти підключаються до брокера через WebSocket-порт 9001.
+persistence true
+persistence_location /mosquitto/data/
+Демонстрація роботи
+1. Підписка (Subscribe)
+Використовуючи MQTT Explorer або команду:
+Bashdocker run --rm -it --network host eclipse-mosquitto:latest mosquitto_sub -h 127.0.0.1 -t test/#
+2. Публікація (Publish)
+Bashdocker run --rm -it --network host eclipse-mosquitto:latest mosquitto_pub -h 127.0.0.1 -t test/myfirst -m "Привіт! Це тестове повідомлення"
+Скріншоти
 
-Обидва клієнти підписані на один topic:
+Знімок екрана 2026-05-07 135343.png — запущений контейнер
+Знімок екрана 2026-05-07 135802.png — підключення та робота в MQTT Explorer
+Знімок екрана 2026-05-07 135718.png — демонстрація Pub/Sub
 
-```txt
-exam/messages
-```
-
-Коли один клієнт надсилає повідомлення, воно публікується в MQTT topic. Інший клієнт одразу отримує це повідомлення в реальному часі.
-
-Також повідомлення можна надсилати через Postman, використовуючи MQTT-протокол через порт 1883.
-
-## Перевірка через браузер
-
-1. Відкрити Web Client 1:
-
-```txt
-http://localhost:8081
-```
-
-2. Відкрити Web Client 2:
-
-```txt
-http://localhost:8082
-```
-
-3. Написати повідомлення у Web Client 1.
-
-4. Перевірити, що повідомлення з’явилося у Web Client 2.
-
-5. Написати повідомлення у Web Client 2.
-
-6. Перевірити, що повідомлення з’явилося у Web Client 1.
-
-## Перевірка через Postman
-
-У Postman потрібно створити MQTT-запит:
-
-- Protocol: MQTT
-- Host: localhost
-- Port: 1883
-- Topic:
-
-```txt
-exam/messages
-```
-
-Payload example:
-
-```json
-{
-  "sender": "Postman",
-  "message": "Hello from Postman",
-  "time": "test"
-}
-```
-
-Після відправки повідомлення воно повинно з’явитися в обох браузерних клієнтах.
-
-## Зупинка проєкту
-
-```bash
-docker compose down
-```
-
-## Висновок
-
-У результаті роботи було реалізовано просту Event-Driven систему, у якій компоненти взаємодіють через події. MQTT-брокер Mosquitto виконує роль посередника між клієнтами. Веб-клієнти не звертаються напряму один до одного, а публікують та отримують повідомлення через topic. Це демонструє принцип слабкої зв’язаності компонентів, характерний для Event-Driven архітектури.
+Висновок
+У ході виконання практичного завдання було успішно розгорнуто MQTT-брокер Mosquitto за допомогою Docker, налаштовано конфігурацію та продемонстровано роботу протоколу MQTT (Publish/Subscribe).
