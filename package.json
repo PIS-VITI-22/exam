@@ -1,0 +1,16 @@
+{
+  "name": "decorator-pattern",
+  "version": "1.0.0",
+  "description": "Structural Decorator Pattern — TypeScript implementation",
+  "main": "dist/examples/decorator.example.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node examples/decorator.example.ts",
+    "example": "ts-node examples/decorator.example.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2",
+    "@types/node": "^20.12.7"
+  }
+}
