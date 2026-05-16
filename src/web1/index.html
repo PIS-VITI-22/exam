@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HiveMQ Web1 — Publisher</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    h1 { font-size: 1.8rem; color: #58a6ff; margin-bottom: 6px; }
+    .subtitle { color: #8b949e; margin-bottom: 28px; font-size: 0.9rem; }
+    .badge {
+      background: #58a6ff22;
+      color: #58a6ff;
+      border: 1px solid #58a6ff44;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 560px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    input, textarea {
+      width: 100%;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #c9d1d9;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: #58a6ff; }
+    textarea { height: 80px; resize: vertical; }
+    button {
+      width: 100%;
+      padding: 11px;
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #2ea043; }
+    button:disabled { background: #21262d; color: #8b949e; cursor: not-allowed; }
+    .log {
+      width: 100%;
+      max-width: 560px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .log h2 {
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .log-entry {
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border-left: 3px solid transparent;
+    }
+    .log-entry.success { background: #23863622; border-color: #238636; color: #3fb950; }
+    .log-entry.error   { background: #da363322; border-color: #da3633; color: #f85149; }
+    .log-entry.info    { background: #58a6ff22; border-color: #58a6ff; color: #79c0ff; }
+    .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #f85149;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .dot.online { background: #3fb950; }
+  </style>
+</head>
+<body>
+  <h1>HiveMQ Publisher</h1>
+  <p class="subtitle">Web1 — Публікує повідомлення в топік</p>
+  <span class="badge">
+    <span class="dot" id="dot"></span>
+    <span id="status">Підключення...</span>
+  </span>
+
+  <div class="card">
+    <h2>Надіслати повідомлення</h2>
+    <input id="topic" type="text" placeholder="Топік" value="chat/room1" />
+    <textarea id="message" placeholder="Повідомлення...">Привіт від Web1!</textarea>
+    <button id="sendBtn" onclick="publish()" disabled>Опублікувати</button>
+  </div>
+
+  <div class="log">
+    <h2>Журнал</h2>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    let client = null;
+
+    function addLog(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `log-entry ${type}`;
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      document.getElementById('log').prepend(el);
+    }
+
+    function connect() {
+      client = mqtt.connect('ws://localhost:8000/mqtt');
+
+      client.on('connect', () => {
+        document.getElementById('dot').classList.add('online');
+        document.getElementById('status').textContent = 'HiveMQ підключено';
+        document.getElementById('sendBtn').disabled = false;
+        addLog('Підключено до HiveMQ', 'success');
+      });
+
+      client.on('error', (err) => {
+        document.getElementById('dot').classList.remove('online');
+        document.getElementById('status').textContent = 'Помилка';
+        addLog('Помилка: ' + err.message, 'error');
+      });
+
+      client.on('close', () => {
+        document.getElementById('dot').classList.remove('online');
+        document.getElementById('status').textContent = 'Відключено';
+        document.getElementById('sendBtn').disabled = true;
+        addLog('Відключено від HiveMQ', 'error');
+      });
+    }
+
+    function publish() {
+      const topic = document.getElementById('topic').value.trim();
+      const message = document.getElementById('message').value.trim();
+
+      if (!topic || !message) {
+        addLog('Топік і повідомлення обовязкові', 'error');
+        return;
+      }
+
+      client.publish(topic, message, { qos: 0 }, (err) => {
+        if (err) {
+          addLog('Помилка публікації: ' + err.message, 'error');
+        } else {
+          addLog(`✓ [${topic}] "${message}"`, 'success');
+        }
+      });
+    }
+
+    document.getElementById('message').addEventListener('keydown', e => {
+      if (e.ctrlKey && e.key === 'Enter') publish();
+    });
+
+    connect();
+  </script>
+</body>
+</html>
