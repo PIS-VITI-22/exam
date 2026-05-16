@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  hivemq:
+    image: hivemq/hivemq-ce:latest
+    container_name: hivemq
+    ports:
+      - "1883:1883"
+      - "8000:8000"
+    volumes:
+      - ./hivemq.conf:/opt/hivemq/conf/config.xml
+
+  web1:
+    image: nginx:alpine
+    container_name: web1-hivemq
+    ports:
+      - "3001:80"
+    volumes:
+      - ./src/web1:/usr/share/nginx/html
+
+  web2:
+    image: nginx:alpine
+    container_name: web2-hivemq
+    ports:
+      - "3002:80"
+    volumes:
+      - ./src/web2:/usr/share/nginx/html
