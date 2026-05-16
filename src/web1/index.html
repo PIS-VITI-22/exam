@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQTT Web Client 1 — Publisher</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.4/mqtt.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap');
+
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --surface2: #1a2436;
+      --border: #1f3050;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --pub: #00e5ff;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --error: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --glow: 0 0 20px rgba(0, 229, 255, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .client-badge {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--pub);
+      color: var(--bg);
+      padding: 4px 12px;
+      border-radius: 2px;
+    }
+
+    .header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--pub);
+      text-shadow: var(--glow);
+      letter-spacing: -0.02em;
+    }
+
+    .header .role {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.error { background: var(--error); box-shadow: 0 0 8px var(--error); }
+    .status-dot.connecting {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    #status-text { color: var(--text); flex: 1; }
+    #broker-info { color: var(--muted); font-size: 11px; }
+
+    /* Grid layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 10px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--pub);
+    }
+
+    .panel-body { padding: 14px 16px; }
+
+    /* Form elements */
+    label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--pub);
+      box-shadow: 0 0 0 2px rgba(0,229,255,0.1);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .form-row { margin-bottom: 12px; }
+    .form-row:last-child { margin-bottom: 0; }
+
+    /* Buttons */
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--pub);
+      color: var(--bg);
+      width: 100%;
+      margin-top: 4px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #33eaff;
+      box-shadow: var(--glow);
+    }
+    .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .btn-connect {
+      background: transparent;
+      color: var(--pub);
+      border: 1px solid var(--pub);
+      font-size: 11px;
+      padding: 6px 14px;
+    }
+    .btn-connect:hover { background: rgba(0,229,255,0.1); }
+    .btn-connect.disconnect { color: var(--error); border-color: var(--error); }
+    .btn-connect.disconnect:hover { background: rgba(239,68,68,0.1); }
+
+    /* QoS selector */
+    .qos-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .qos-btn {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 7px 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qos-btn.active {
+      border-color: var(--pub);
+      color: var(--pub);
+      background: rgba(0,229,255,0.08);
+    }
+
+    /* Checkbox */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 12px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 14px; height: 14px;
+      accent-color: var(--pub);
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--pub);
+      line-height: 1;
+      text-shadow: var(--glow);
+    }
+
+    .stat-label {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Log */
+    .log-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .log-header {
+      padding: 10px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .log-header-left { display: flex; align-items: center; gap: 8px; }
+    .log-header .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pub); }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+    }
+    .btn-clear:hover { border-color: var(--muted); color: var(--text); }
+
+    #log {
+      height: 200px;
+      overflow-y: auto;
+      padding: 12px 16px;
+      font-size: 11px;
+      line-height: 1.7;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 10px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .log-time { color: var(--muted); flex-shrink: 0; }
+    .log-type { flex-shrink: 0; font-weight: 700; }
+    .log-type.pub { color: var(--pub); }
+    .log-type.sys { color: var(--warn); }
+    .log-type.err { color: var(--error); }
+    .log-type.ok { color: var(--success); }
+    .log-msg { color: var(--text); word-break: break-all; }
+
+    /* Publish flash */
+    @keyframes publishFlash {
+      0% { box-shadow: 0 0 0 0 rgba(0,229,255,0.6); }
+      100% { box-shadow: 0 0 0 20px rgba(0,229,255,0); }
+    }
+    .flash { animation: publishFlash 0.5s ease-out; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div>
+      <div class="client-badge">WEB 1</div>
+    </div>
+    <div>
+      <h1>MQTT Publisher</h1>
+      <div class="role">Event-Driven Architecture · Test 23</div>
+    </div>
+    <button id="btn-connect" class="btn btn-connect" style="margin-left:auto">Connect</button>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Disconnected</span>
+    <span id="broker-info">ws://localhost:8083/mqtt</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-published">0</div>
+      <div class="stat-label">Published</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-received">0</div>
+      <div class="stat-label">Received</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-topics">0</div>
+      <div class="stat-label">Topics</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Connection panel -->
+    <div class="panel">
+      <div class="panel-header"><div class="dot"></div>Connection</div>
+      <div class="panel-body">
+        <div class="form-row">
+          <label>Broker Host</label>
+          <input id="broker-host" value="localhost" />
+        </div>
+        <div class="form-row">
+          <label>WebSocket Port</label>
+          <input id="broker-port" value="8083" type="number" />
+        </div>
+        <div class="form-row">
+          <label>Client ID</label>
+          <input id="client-id" value="web1-publisher" />
+        </div>
+        <div class="form-row">
+          <label>Subscribe Topic</label>
+          <input id="sub-topic" value="chat/web2" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Publish panel -->
+    <div class="panel">
+      <div class="panel-header"><div class="dot"></div>Publish Message</div>
+      <div class="panel-body">
+        <div class="form-row">
+          <label>Topic</label>
+          <input id="pub-topic" value="chat/web1" />
+        </div>
+        <div class="form-row">
+          <label>QoS Level</label>
+          <div class="qos-row">
+            <button class="qos-btn active" data-qos="0">QoS 0</button>
+            <button class="qos-btn" data-qos="1">QoS 1</button>
+            <button class="qos-btn" data-qos="2">QoS 2</button>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="retain-flag" />
+          Retain message
+        </label>
+        <div class="form-row">
+          <label>Payload</label>
+          <textarea id="payload" placeholder="Enter message payload...">{"source":"web1","text":"Hello from Web1!","timestamp":""}</textarea>
+        </div>
+        <button class="btn btn-primary" id="btn-publish" disabled>Publish →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="log-panel">
+    <div class="log-header">
+      <div class="log-header-left"><div class="dot"></div>Activity Log</div>
+      <button class="btn-clear" id="btn-clear">Clear</button>
+    </div>
+    <div id="log"></div>
+  </div>
+
+</div>
+
+<script>
+  let client = null;
+  let qosLevel = 0;
+  let statsPublished = 0, statsReceived = 0;
+  const topics = new Set();
+
+  // QoS buttons
+  document.querySelectorAll('.qos-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.qos-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      qosLevel = parseInt(btn.dataset.qos);
+    });
+  });
+
+  function log(type, msg) {
+    const el = document.getElementById('log');
+    const time = new Date().toTimeString().slice(0, 8);
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `
+      <span class="log-time">${time}</span>
+      <span class="log-type ${type}">[${type.toUpperCase()}]</span>
+      <span class="log-msg">${msg}</span>
+    `;
+    el.appendChild(entry);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function setStatus(state, text) {
+    const dot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    dot.className = 'status-dot ' + state;
+    statusText.textContent = text;
+  }
+
+  function updateStat(id, val) {
+    document.getElementById(id).textContent = val;
+  }
+
+  document.getElementById('btn-connect').addEventListener('click', () => {
+    if (client && client.connected) {
+      client.end();
+      return;
+    }
+
+    const host = document.getElementById('broker-host').value;
+    const port = document.getElementById('broker-port').value;
+    const clientId = document.getElementById('client-id').value;
+    const subTopic = document.getElementById('sub-topic').value;
+    const brokerUrl = `ws://${host}:${port}/mqtt`;
+
+    document.getElementById('broker-info').textContent = brokerUrl;
+    setStatus('connecting', 'Connecting…');
+    log('sys', `Connecting to ${brokerUrl} as "${clientId}"`);
+
+    client = mqtt.connect(brokerUrl, {
+      clientId,
+      keepalive: 60,
+      clean: true,
+      reconnectPeriod: 3000,
+      connectTimeout: 10000,
+    });
+
+    client.on('connect', () => {
+      setStatus('connected', `Connected · ${brokerUrl}`);
+      log('ok', 'Broker connected successfully');
+      document.getElementById('btn-connect').textContent = 'Disconnect';
+      document.getElementById('btn-connect').classList.add('disconnect');
+      document.getElementById('btn-publish').disabled = false;
+
+      client.subscribe(subTopic, { qos: 1 }, (err) => {
+        if (err) {
+          log('err', `Subscribe failed: ${err.message}`);
+        } else {
+          topics.add(subTopic);
+          updateStat('stat-topics', topics.size);
+          log('ok', `Subscribed to topic: ${subTopic}`);
+        }
+      });
+    });
+
+    client.on('message', (topic, message) => {
+      statsReceived++;
+      updateStat('stat-received', statsReceived);
+      topics.add(topic);
+      updateStat('stat-topics', topics.size);
+      log('ok', `← [${topic}] ${message.toString()}`);
+    });
+
+    client.on('error', (err) => {
+      setStatus('error', 'Connection error');
+      log('err', err.message);
+    });
+
+    client.on('close', () => {
+      setStatus('', 'Disconnected');
+      log('sys', 'Connection closed');
+      document.getElementById('btn-connect').textContent = 'Connect';
+      document.getElementById('btn-connect').classList.remove('disconnect');
+      document.getElementById('btn-publish').disabled = true;
+    });
+
+    client.on('reconnect', () => {
+      setStatus('connecting', 'Reconnecting…');
+      log('sys', 'Attempting reconnect…');
+    });
+  });
+
+  document.getElementById('btn-publish').addEventListener('click', () => {
+    if (!client || !client.connected) return;
+
+    const topic = document.getElementById('pub-topic').value;
+    let payload = document.getElementById('payload').value;
+    const retain = document.getElementById('retain-flag').checked;
+
+    // Auto-inject timestamp if JSON
+    try {
+      const obj = JSON.parse(payload);
+      obj.timestamp = new Date().toISOString();
+      payload = JSON.stringify(obj, null, 2);
+      document.getElementById('payload').value = payload;
+    } catch (_) {}
+
+    client.publish(topic, payload, { qos: qosLevel, retain }, (err) => {
+      if (err) {
+        log('err', `Publish failed: ${err.message}`);
+      } else {
+        statsPublished++;
+        updateStat('stat-published', statsPublished);
+        log('pub', `→ [${topic}] QoS:${qosLevel} retain:${retain} — ${payload.substring(0, 80)}${payload.length > 80 ? '…' : ''}`);
+        // Flash the publish button
+        const btn = document.getElementById('btn-publish');
+        btn.classList.add('flash');
+        setTimeout(() => btn.classList.remove('flash'), 500);
+      }
+    });
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    document.getElementById('log').innerHTML = '';
+  });
+</script>
+</body>
+</html>

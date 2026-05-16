@@ -1,0 +1,67 @@
+version: "3.8"
+
+services:
+  emqx:
+    image: emqx/emqx:5.7.0
+    container_name: emqx-broker
+    restart: unless-stopped
+    environment:
+      - EMQX_NAME=emqx
+      - EMQX_HOST=127.0.0.1
+      - EMQX_DASHBOARD__DEFAULT_USERNAME=admin
+      - EMQX_DASHBOARD__DEFAULT_PASSWORD=public
+      - EMQX_ALLOW_ANONYMOUS=true
+      - EMQX_ACL_NOMATCH=allow
+    ports:
+      - "1883:1883"   # MQTT TCP
+      - "8083:8083"   # MQTT WebSocket
+      - "8084:8084"   # MQTT WebSocket SSL
+      - "8883:8883"   # MQTT SSL
+      - "18083:18083" # EMQX Dashboard
+    volumes:
+      - ./message.conf:/opt/emqx/etc/emqx.conf:ro
+      - emqx_data:/opt/emqx/data
+      - emqx_log:/opt/emqx/log
+    networks:
+      - mqtt-network
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web1:
+    image: nginx:alpine
+    container_name: mqtt-web1
+    restart: unless-stopped
+    ports:
+      - "3001:80"
+    volumes:
+      - ./src/web1:/usr/share/nginx/html:ro
+    networks:
+      - mqtt-network
+    depends_on:
+      emqx:
+        condition: service_healthy
+
+  web2:
+    image: nginx:alpine
+    container_name: mqtt-web2
+    restart: unless-stopped
+    ports:
+      - "3002:80"
+    volumes:
+      - ./src/web2:/usr/share/nginx/html:ro
+    networks:
+      - mqtt-network
+    depends_on:
+      emqx:
+        condition: service_healthy
+
+networks:
+  mqtt-network:
+    driver: bridge
+
+volumes:
+  emqx_data:
+  emqx_log:

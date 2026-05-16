@@ -1,0 +1,24 @@
+{
+  "name": "mqtt-event-driven-demo",
+  "version": "1.0.0",
+  "description": "Event-Driven Architecture demo with EMQX MQTT broker and two WebSocket browser clients. Test 23 — PIS-VIII-22.",
+  "scripts": {
+    "start": "docker compose up -d",
+    "stop": "docker compose down",
+    "restart": "docker compose restart",
+    "logs": "docker compose logs -f",
+    "status": "docker compose ps"
+  },
+  "keywords": [
+    "mqtt",
+    "emqx",
+    "event-driven",
+    "websocket",
+    "typescript"
+  ],
+  "author": "PIS-VIII-22",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
