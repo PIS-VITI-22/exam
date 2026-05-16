@@ -1,0 +1,22 @@
+{
+  "name": "solid-lsp-demo",
+  "version": "1.0.0",
+  "description": "SOLID — Liskov Substitution Principle: antipattern vs refactored. Test 19 — PIS-VIII-22.",
+  "scripts": {
+    "antipattern": "ts-node src/LSP/antipattern/index.ts",
+    "refactored": "ts-node src/LSP/refactored/index.ts",
+    "demo": "npm run antipattern && echo '' && npm run refactored",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["solid", "lsp", "liskov", "typescript", "design-patterns"],
+  "author": "PIS-VIII-22",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2",
+    "@types/node": "^20.12.12"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
